@@ -89,6 +89,9 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
   is self-signed; the release ritual: docs/RELEASE-GUIDE.md.
 - Naming: one main type per file; a protocol names the capability (`Source`),
   an implementation technology + capability (`BetterDisplayOSDSource`).
+- Language: names, comments, tests and docs in English, one language per name.
+- UI text: English, pt-BR as translation; no literal in a view, semantic keys in
+  `Crema/Localizable.xcstrings`; only its script catches drift. docs/INTERNATIONALIZATION.md.
 - Concurrency: `@MainActor` on Coordinator, WindowManager, views and skin view
   state, not pure values; sources produce anywhere, main consumes; timers are
   Tasks on the injected `SleepClock`. A blocking call raced against a deadline
@@ -114,9 +117,6 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - Preferences: `UserDefaults` behind the injected `Preferences` type, keyed per
   display by UUID translated at the edge; a non-zero default reads
   `object(forKey:) as? T ?? default`, opt-ins born off. Log: `Logger.crema(_:)`.
-- i18n: never a UI literal in a view; `String(localized:defaultValue:)` under
-  semantic keys in `Crema/Localizable.xcstrings` (en, pt-BR). Only the catalog
-  script catches drift, Xcode does not. Depth: docs/INTERNATIONALIZATION.md.
 
 ## Gotchas
 
