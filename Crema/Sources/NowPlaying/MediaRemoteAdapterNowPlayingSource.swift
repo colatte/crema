@@ -81,8 +81,9 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         self.now = now
 
         consumerTask = Task { [weak self] in
+            var translation = AdapterPayloadTranslation()
             for await line in lines {
-                self?.consume(line)
+                self?.consume(line, using: &translation)
             }
             self?.finishFromEOF()
         }
@@ -90,7 +91,7 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
     }
 
     /// Real wiring: runs the adapter with --no-diff (every line a full snapshot,
-    /// so translation stays stateless). Artwork is requested: the base64 fattens
+    /// no diff merging). Artwork is requested: the base64 fattens
     /// each line (~100–500 KB), which the line buffer takes in stride, and the
     /// views decode once per cover (ArtworkView/ArtworkAccent key their work on
     /// the bytes). The debug observer keeps --no-artwork so raw-line logging
@@ -174,9 +175,9 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         restartTicker(playing: playing, generation: generation)
     }
 
-    private func consume(_ line: String) {
+    private func consume(_ line: String, using translation: inout AdapterPayloadTranslation) {
         let deliveredAt = now()
-        guard let snapshot = AdapterPayloadTranslation.snapshot(fromLine: line, at: deliveredAt) else {
+        guard let snapshot = translation.snapshot(fromLine: line, at: deliveredAt) else {
             markNothingPlaying()
             return
         }
@@ -255,7 +256,7 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
             guard let self else { return }
             while !Task.isCancelled {
                 do { try await self.clock.sleep(for: self.tickInterval) } catch { return }
-                self.tick(ifCurrent: generation)
+                guard self.tick(ifCurrent: generation) else { return }
             }
         } : nil
         lock.lock()
@@ -278,17 +279,20 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
     /// invalidates those in-flight ticks. Internal (not private) so the race
     /// has a deterministic regression test — the timing can't be forced
     /// through the public stream.
-    func tick(ifCurrent generation: Int) {
+    /// Returns whether another sample can move the position. A fresh payload
+    /// or seek always installs its own ticker, even after the old one exits.
+    @discardableResult
+    func tick(ifCurrent generation: Int) -> Bool {
         lock.lock()
         guard generation == tickerGeneration,
-              var nowPlaying = latest, nowPlaying.isPlaying else { lock.unlock(); return }
+              var nowPlaying = latest, nowPlaying.isPlaying else { lock.unlock(); return false }
         // Sampled, not accumulated: the position is whatever the anchor implies
         // at this instant. A tick that arrives late (throttled app, coalesced
         // timer) lands on the true position instead of adding a fixed second,
         // and a tick that never arrives costs nothing — which is what keeps the
         // bar in sync through a whole track, since players re-anchor only on
         // state changes. (docs/DECISIONS.md: sample-dont-integrate)
-        guard let anchor else { lock.unlock(); return }
+        guard let anchor else { lock.unlock(); return false }
         // Aged on the SUSPENDING stopwatch (`systemUptime`, which stops while the
         // machine sleeps), never the wall clock. Sampling means the
         // bar follows whatever clock it reads, so reading the wall clock lets an NTP
@@ -317,6 +321,8 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         latest = nowPlaying
         continuation.yield(nowPlaying)
         lock.unlock()
+        if anchor.rate < 0 { return nowPlaying.position > 0 }
+        return anchor.rate > 0 && nowPlaying.position < (nowPlaying.duration ?? NowPlaying.maximumPosition)
     }
 
     private func finishFromEOF() {

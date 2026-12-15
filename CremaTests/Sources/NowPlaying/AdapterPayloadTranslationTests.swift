@@ -20,6 +20,27 @@ struct AdapterPayloadTranslationTests {
         AdapterPayloadTranslation.nowPlaying(fromLine: line, at: now)
     }
 
+    @Test func reusesOnlyTheSameCoverAcrossFullSnapshots() throws {
+        var reader = AdapterPayloadTranslation()
+        func read(_ cover: String, position: Int = 0) throws -> NowPlaying {
+            let line = #"{"type":"data","payload":{"title":"X","elapsedTime":\#(position),"artworkData":"\#(cover)"}}"#
+            return try #require(reader.snapshot(fromLine: line, at: .distantPast)?.nowPlaying)
+        }
+
+        let first = try #require(read("KAID").artworkData)
+        let next = try read("KAID", position: 5)
+        #expect(next.position == 5)
+        let repeated = try #require(next.artworkData)
+        // Equal contents alone would also pass after a second decode.
+        let shared = first.withUnsafeBufferPointer { original in
+            repeated.withUnsafeBufferPointer { $0.baseAddress == original.baseAddress }
+        }
+        #expect(shared)
+        #expect(try read("KAID").artworkData == nil)
+        #expect(try read("AQID").artworkData == [1, 2, 3])
+        #expect(reader.snapshot(fromLine: fullLine, at: .distantPast)?.nowPlaying.artworkData == nil)
+    }
+
     @Test func translatesAFullPayload() throws {
         let np = try #require(translate(fullLine))
         #expect(np.title == "Breathe")

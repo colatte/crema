@@ -17,8 +17,27 @@ import Foundation
 /// compensated; the second-based keys remain as fallback.
 ///
 /// The source runs the adapter with `--no-diff`, so every line is a full
-/// snapshot and this translation stays stateless (no diff-merge to maintain).
-enum AdapterPayloadTranslation {
+/// snapshot. Only the last cover is memoized, local to the stream reader.
+struct AdapterPayloadTranslation {
+    private let decoder = JSONDecoder()
+    private var lastCover: (encoded: String, bytes: [UInt8])?
+
+    // A title can gain or replace artwork in place. Only identical wire bytes
+    // can reuse the decoded array, including across play/pause and seek echoes.
+    private mutating func artwork(from encoded: String?) -> [UInt8]? {
+        // The cached Base64 is ASCII. Canonical equivalents like K for K
+        // compare equal as strings but take more UTF-8 bytes and are invalid.
+        if let encoded, let lastCover,
+           encoded.utf8.count == lastCover.encoded.utf8.count, encoded == lastCover.encoded {
+            return lastCover.bytes
+        }
+        lastCover = nil
+        guard let encoded, let data = Data(base64Encoded: encoded) else { return nil }
+        let bytes = Array(data)
+        lastCover = (encoded, bytes)
+        return bytes
+    }
+
     /// The snapshot plus the one mechanism value the source needs but the views
     /// never do: the playback rate. It stays out of the domain deliberately —
     /// `NowPlaying` describes what is shown, and a rate field would ride along
@@ -30,12 +49,13 @@ enum AdapterPayloadTranslation {
         let rate: Double
     }
 
-    static func snapshot(fromLine line: String, at now: Date) -> Snapshot? {
+    mutating func snapshot(fromLine line: String, at now: Date) -> Snapshot? {
         guard let data = line.data(using: .utf8),
-              let envelope = try? JSONDecoder().decode(Envelope.self, from: data),
+              let envelope = try? decoder.decode(Envelope.self, from: data),
               envelope.type == "data",
               let payload = envelope.payload,
               let title = payload.title, !title.isEmpty else {
+            lastCover = nil
             return nil
         }
         return Snapshot(
@@ -45,16 +65,17 @@ enum AdapterPayloadTranslation {
     }
 
     static func nowPlaying(fromLine line: String, at now: Date) -> NowPlaying? {
-        snapshot(fromLine: line, at: now)?.nowPlaying
+        var translation = Self()
+        return translation.snapshot(fromLine: line, at: now)?.nowPlaying
     }
 
-    private static func nowPlaying(from payload: Payload, title: String, at now: Date) -> NowPlaying {
+    private mutating func nowPlaying(from payload: Payload, title: String, at now: Date) -> NowPlaying {
         NowPlaying(
             title: title,
             artist: payload.artist.flatMap { $0.isEmpty ? nil : $0 },
-            artworkData: payload.artworkData.flatMap { Data(base64Encoded: $0).map(Array.init) },
+            artworkData: artwork(from: payload.artworkData),
             isPlaying: payload.playing ?? false,
-            position: position(of: payload, at: now),
+            position: Self.position(of: payload, at: now),
             duration: payload.durationSeconds,
             // The parent is the real app when media plays through a helper
             // process (browsers report a WebKit client with the browser as
