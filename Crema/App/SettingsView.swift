@@ -388,9 +388,9 @@ private struct NowPlayingSettingsView: View {
 
 // MARK: - About
 
-/// A plaque, not a form: the identity, the live version, the signature line
-/// and quiet links — no controls, so it skips the grouped Form the other tabs
-/// use. Everything display-side comes from the bundle (icon and versions are
+/// A plaque, not a form: the identity, the live version, the signature line,
+/// quiet links and one Quit button — no settings, so it skips the grouped Form
+/// the other tabs use. Everything display-side comes from the bundle (icon and versions are
 /// never hardcoded), so a release build shows its stamped numbers.
 private struct AboutSettingsView: View {
     private static let githubURL = URL(string: "https://github.com/colatte/crema")
@@ -436,6 +436,15 @@ private struct AboutSettingsView: View {
                 .font(.footnote)
                 .foregroundStyle(.tertiary)
                 .padding(.top, 14)
+            // An accessory app has no Dock tile and no app menu: besides the
+            // menu bar item's Quit, this is the one place a person looking for
+            // the way out finds it. Same route as the menu's Quit, so the app
+            // delegate's teardown runs (CremaAppDelegate).
+            Button(String(localized: "about.quit", defaultValue: "Quit Crema")) {
+                NSApplication.shared.terminate(nil)
+            }
+            .controlSize(.small)
+            .padding(.top, 14)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 30)

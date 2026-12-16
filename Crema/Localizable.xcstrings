@@ -69,6 +69,23 @@
         }
       }
     },
+    "about.quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Crema"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar Crema"
+          }
+        }
+      }
+    },
     "about.signature": {
       "extractionState": "manual",
       "localizations": {
