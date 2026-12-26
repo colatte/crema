@@ -110,56 +110,6 @@ struct MediaRemoteAdapterNowPlayingSourceTests {
         #expect(await iterator.next()?.position == 13)
     }
 
-    @Test func theTickerRetiresAtTheEndOfTheTrackAndASeekBringsItBack() async {
-        let (lines, feed) = AsyncStream<String>.makeStream()
-        let clock = TestSleepClock()
-        let wall = TestWallClock()
-        let source = MediaRemoteAdapterNowPlayingSource(
-            lines: lines, availability: { true }, clock: clock, tickInterval: 1, now: wall.now, uptime: wall.uptime
-        )
-        let iterator = BoundedStreamIterator(source.updates)
-
-        feed.yield(line(position: 167, playing: true))
-        #expect(await iterator.next()?.position == 167)
-        await clock.waitForSleep()
-        wall.advance(1)
-        clock.advance()
-        #expect(await iterator.next()?.position == 168)
-
-        // One second short of the end it still ticks: this park is the control.
-        await clock.waitForSleep()
-        wall.advance(5)
-        source.tick(ifCurrent: 1)
-        #expect(await iterator.next()?.position == 169)
-        #expect(await eventually { clock.pendingSleeps == 0 })
-
-        source.noteSeek(to: 20)
-        await clock.waitForSleep()
-        wall.advance(1)
-        clock.advance()
-        #expect(await iterator.next()?.position == 21)
-    }
-
-    @Test(arguments: [(rate: 0, rest: 1.0), (rate: -1, rest: 0.0)])
-    func theTickerRetiresWhereItsRateCanCarryItNoFurther(rate: Int, rest: Double) async {
-        let (lines, feed) = AsyncStream<String>.makeStream()
-        let clock = TestSleepClock()
-        let wall = TestWallClock()
-        let source = MediaRemoteAdapterNowPlayingSource(
-            lines: lines, availability: { true }, clock: clock, tickInterval: 1, now: wall.now, uptime: wall.uptime
-        )
-        let iterator = BoundedStreamIterator(source.updates)
-
-        feed.yield(#"{"type":"data","payload":{"title":"X","elapsedTime":1,"playing":true,"playbackRate":\#(rate)}}"#)
-        #expect(await iterator.next()?.position == 1)
-        await clock.waitForSleep()
-        wall.advance(2)
-        source.tick(ifCurrent: 1)
-
-        #expect(await iterator.next()?.position == rest)
-        #expect(await eventually { clock.pendingSleeps == 0 })
-    }
-
     @Test func ticksAreIdempotentWithinTheSameInstant() async {
         // Two ticks and no time passing must not count twice — the tick reports
         // the clock, it does not accumulate.
@@ -580,3 +530,57 @@ struct MediaRemoteAdapterNowPlayingSourceTests {
 }
 
 // swiftlint:enable line_length
+
+/// The ticker at rest: it retires where the position can move no further.
+extension MediaRemoteAdapterNowPlayingSourceTests {
+
+    @Test func theTickerRetiresAtTheEndOfTheTrackAndASeekBringsItBack() async {
+        let (lines, feed) = AsyncStream<String>.makeStream()
+        let clock = TestSleepClock()
+        let wall = TestWallClock()
+        let source = MediaRemoteAdapterNowPlayingSource(
+            lines: lines, availability: { true }, clock: clock, tickInterval: 1, now: wall.now, uptime: wall.uptime
+        )
+        let iterator = BoundedStreamIterator(source.updates)
+
+        feed.yield(line(position: 167, playing: true))
+        #expect(await iterator.next()?.position == 167)
+        await clock.waitForSleep()
+        wall.advance(1)
+        clock.advance()
+        #expect(await iterator.next()?.position == 168)
+
+        // One second short of the end it still ticks: this park is the control.
+        await clock.waitForSleep()
+        wall.advance(5)
+        source.tick(ifCurrent: 1)
+        #expect(await iterator.next()?.position == 169)
+        #expect(await eventually { clock.pendingSleeps == 0 })
+
+        source.noteSeek(to: 20)
+        await clock.waitForSleep()
+        wall.advance(1)
+        clock.advance()
+        #expect(await iterator.next()?.position == 21)
+    }
+
+    @Test(arguments: [(rate: 0, rest: 1.0), (rate: -1, rest: 0.0)])
+    func theTickerRetiresWhereItsRateCanCarryItNoFurther(rate: Int, rest: Double) async {
+        let (lines, feed) = AsyncStream<String>.makeStream()
+        let clock = TestSleepClock()
+        let wall = TestWallClock()
+        let source = MediaRemoteAdapterNowPlayingSource(
+            lines: lines, availability: { true }, clock: clock, tickInterval: 1, now: wall.now, uptime: wall.uptime
+        )
+        let iterator = BoundedStreamIterator(source.updates)
+
+        feed.yield(#"{"type":"data","payload":{"title":"X","elapsedTime":1,"playing":true,"playbackRate":\#(rate)}}"#)
+        #expect(await iterator.next()?.position == 1)
+        await clock.waitForSleep()
+        wall.advance(2)
+        source.tick(ifCurrent: 1)
+
+        #expect(await iterator.next()?.position == rest)
+        #expect(await eventually { clock.pendingSleeps == 0 })
+    }
+}
