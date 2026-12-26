@@ -81,8 +81,9 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         self.now = now
 
         consumerTask = Task { [weak self] in
+            var cover = AdapterCoverMemo()
             for await line in lines {
-                self?.consume(line)
+                self?.consume(line, cover: &cover)
             }
             self?.finishFromEOF()
         }
@@ -90,12 +91,12 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
     }
 
     /// Real wiring: runs the adapter with --no-diff (every line a full snapshot,
-    /// so translation stays stateless). Artwork is requested: the base64 fattens
-    /// each line (~100–500 KB), which the line buffer takes in stride, and the
-    /// views decode once per cover (ArtworkView/ArtworkAccent key their work on
-    /// the bytes). The debug observer keeps --no-artwork so raw-line logging
-    /// stays readable. Probes availability via the
-    /// `test` command.
+    /// so there is no diff to merge). Artwork is requested: the base64 fattens
+    /// each line (~100–500 KB), which the line buffer takes in stride, a repeated
+    /// cover is decoded once (AdapterCoverMemo), and the views decode once per
+    /// cover (ArtworkView/ArtworkAccent key their work on the bytes). The debug
+    /// observer keeps --no-artwork so raw-line logging stays readable. Probes
+    /// availability via the `test` command.
     convenience init(paths: MediaRemoteAdapterPaths, clock: any SleepClock = ContinuousSleepClock()) {
         // --micros: whole-second ISO timestamps would defeat the anchor
         // aging — see the AdapterPayloadTranslation header.
@@ -174,9 +175,9 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         restartTicker(playing: playing, generation: generation)
     }
 
-    private func consume(_ line: String) {
+    private func consume(_ line: String, cover: inout AdapterCoverMemo) {
         let deliveredAt = now()
-        guard let snapshot = AdapterPayloadTranslation.snapshot(fromLine: line, at: deliveredAt) else {
+        guard let snapshot = AdapterPayloadTranslation.snapshot(fromLine: line, at: deliveredAt, cover: &cover) else {
             markNothingPlaying()
             return
         }
@@ -278,6 +279,12 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
     /// invalidates those in-flight ticks. Internal (not private) so the race
     /// has a deterministic regression test — the timing can't be forced
     /// through the public stream.
+    ///
+    /// The tick that finds the line at rest is the last one: a player that sits
+    /// at the end of a track still saying "playing" would otherwise be answered
+    /// with the same snapshot every second for as long as it sits there. Nothing
+    /// is lost by retiring, because whatever moves the line again (a payload, a
+    /// seek, a failed seek) installs its own ticker.
     func tick(ifCurrent generation: Int) {
         lock.lock()
         guard generation == tickerGeneration,
@@ -316,7 +323,23 @@ final class MediaRemoteAdapterNowPlayingSource: NowPlayingSource, StoppableSourc
         nowPlaying.position = NowPlaying.bounded(position: sampled, duration: nowPlaying.duration)
         latest = nowPlaying
         continuation.yield(nowPlaying)
+        guard Self.isAtRest(nowPlaying, rate: anchor.rate) else { lock.unlock(); return }
+        // The generation goes with the ticker, so an install of it still in
+        // flight is refused instead of outliving this.
+        tickerGeneration += 1
+        let retired = tickerTask
+        tickerTask = nil
         lock.unlock()
+        retired?.cancel()
+    }
+
+    /// Whether time can no longer move this position: a rate of zero, or the end
+    /// of the range the rate is heading for (the ends `NowPlaying.bounded` holds).
+    private static func isAtRest(_ nowPlaying: NowPlaying, rate: Double) -> Bool {
+        if rate == 0 { return true }
+        return rate < 0
+            ? nowPlaying.position <= 0
+            : nowPlaying.position >= nowPlaying.duration ?? NowPlaying.maximumPosition
     }
 
     private func finishFromEOF() {
