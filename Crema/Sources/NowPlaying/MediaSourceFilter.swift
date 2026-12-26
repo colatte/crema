@@ -7,6 +7,10 @@
 /// live through Coordinator.ignoresBrowserMedia), so this rule is the DEFAULT and
 /// not the whole behaviour — a reader deciding how strict to make it should know
 /// the user can already turn it off.
+///
+/// Two ways to be a browser: the list below, and being this Mac's default
+/// browser. The list alone lets every browser it does not name through, and the
+/// default one is where that person's autoplay videos come from.
 enum MediaSourceFilter {
     /// Known browser families, by bundle-ID prefix — prefix matching covers
     /// the Beta/Dev/Canary/Nightly variants that share a family prefix, and
@@ -42,11 +46,13 @@ enum MediaSourceFilter {
         "com.apple.Safari.WebApp",
     ]
 
-    static func isBrowser(_ bundleID: String?) -> Bool {
+    /// `defaultBrowser` is asked only about a source the list does not name, and
+    /// compared whole: a prefix would sweep in the other apps of its vendor.
+    static func isBrowser(_ bundleID: String?, defaultBrowser: () -> String?) -> Bool {
         guard let bundleID else { return false }
         if nonBrowserExceptionPrefixes.contains(where: { bundleID.hasPrefix($0) }) {
             return false
         }
-        return browserBundleIDPrefixes.contains { bundleID.hasPrefix($0) }
+        return browserBundleIDPrefixes.contains { bundleID.hasPrefix($0) } || bundleID == defaultBrowser()
     }
 }

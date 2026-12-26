@@ -135,7 +135,7 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - G7 — Declared-style adoption runs every launch; ends with pre-1.4 updates.
 - G8 — Privacy panes open by hand-built URL: the SDK has no public opener.
 - G9 — `noteAbsent`'s generation guard survives its mutation; no snapshot API.
-- G10 — The browser filter runs after translation; browsers known by prefix.
+- G10 — The browser filter runs after translation; browsers by prefix or default.
 - G11 — An older signed feed can be served again and freeze clients there.
 - G12 — No sender identity on BetterDisplay's channel: readings can be forged.
 - G13 — The vendored adapter's binaries were never compared with a rebuild.

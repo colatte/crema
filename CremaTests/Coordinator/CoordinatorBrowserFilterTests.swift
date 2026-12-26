@@ -178,4 +178,37 @@ struct CoordinatorBrowserFilterTests {
 
         #expect(await eventually { h.coordinator.state == .nowPlaying(video, expanded: false) })
     }
+
+    /// A browser the list does not name.
+    private let unlisted = NowPlaying(
+        title: "Autoplay Video", isPlaying: true, position: 0, sourceBundleID: "com.example.newbrowser"
+    )
+
+    @Test func theDefaultBrowserIsIgnoredThoughTheListDoesNotNameIt() async {
+        let h = CoordinatorHarness()
+        // Before it is the default it is an app like any other, which is also
+        // what proves the discard below is the default browser's doing.
+        h.nowPlayingSource.emit(unlisted)
+        #expect(await eventually { h.coordinator.nowPlaying == unlisted })
+
+        // Changed in System Settings while it plays: the next event obeys.
+        h.defaultBrowser.browser = "com.example.newbrowser"
+        h.nowPlayingSource.emit(unlisted)
+
+        #expect(await eventually { h.coordinator.nowPlaying == nil })
+        #expect(h.coordinator.state == .hidden)
+        #expect(!h.coordinator.mediaActive)
+    }
+
+    @Test func turningTheToggleOffDropsTheDefaultBrowserOnScreen() async {
+        let h = CoordinatorHarness(ignoresBrowserMedia: false)
+        h.defaultBrowser.browser = "com.example.newbrowser"
+        h.nowPlayingSource.emit(unlisted)
+        #expect(await eventually { h.coordinator.state == .nowPlaying(unlisted, expanded: false) })
+
+        h.coordinator.setIgnoresBrowserMedia(true)
+
+        #expect(h.coordinator.nowPlaying == nil)
+        #expect(h.coordinator.state == .hidden)
+    }
 }
