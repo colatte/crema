@@ -25,6 +25,9 @@ struct WelcomeTourView: View {
     /// answer, and a one-way one — the bar reverting a moment later does not
     /// take back that the key arrived.
     @State private var heardAKey = false
+    /// Whether the person has asked for the key grant in this window: from then on
+    /// the permission step shows what to click, where macOS needs explaining.
+    @State private var askedForGrant = false
     /// The suppression opt-in, bound to the key the feature itself reads — the
     /// same one the Indicators tab binds, so this toggle and that one are a single
     /// switch. The live effect is the AppCore call in `onChange`, which every
@@ -213,14 +216,33 @@ struct WelcomeTourView: View {
         )
     }
 
+    /// Asks, then shows the way through the pane on a macOS where there is one to
+    /// show; elsewhere the pane is a single switch and the screen stays put.
+    private func requestGrant() {
+        core.requestAccessibilityAccess()
+        guard PermissionPane.current.needsSteps else { return }
+        withAnimation(.easeInOut(duration: 0.25)) {
+            askedForGrant = true
+            step = .accessibility
+        }
+    }
+
+    @ViewBuilder private var accessibilityStep: some View {
+        if askedForGrant, !core.permissionMonitor.isGranted {
+            TourGrantStepsLayout { core.requestAccessibilityAccess() }
+        } else {
+            grantPurposeStep
+        }
+    }
+
     /// What the permission is for, in the things it lets the app do, and what it
     /// never sees — the list the standalone permission window shows too.
-    private var accessibilityStep: some View {
+    private var grantPurposeStep: some View {
         let granted = core.permissionMonitor.isGranted
         return TourStepLayout(
             title: String(localized: "tour.step.accessibility.title", defaultValue: "Let Crema notice the volume and brightness keys"),
             hero: {
-                Image(systemName: granted ? "checkmark.circle.fill" : "accessibility")
+                Image(systemName: granted ? "checkmark.circle.fill" : "keyboard")
                     .font(.system(size: 72, weight: .light))
                     .foregroundStyle(granted ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                     .contentTransition(.symbolEffect(.replace))
@@ -238,9 +260,9 @@ struct WelcomeTourView: View {
                     // for it beside the way on, in either language.
                     Button(String(
                         localized: "settings.permissions.grant",
-                        defaultValue: "Grant Accessibility Access…"
+                        defaultValue: "Allow Volume and Brightness Keys…"
                     )) {
-                        core.requestAccessibilityAccess()
+                        requestGrant()
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
@@ -253,7 +275,7 @@ struct WelcomeTourView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 } else {
-                    Text(String(localized: "tour.step.accessibility.granted", defaultValue: "Accessibility is on for Crema."))
+                    Text(String(localized: "tour.step.accessibility.granted", defaultValue: "Crema can notice the volume and brightness keys."))
                         .foregroundStyle(.green)
                 }
             }
@@ -382,9 +404,9 @@ struct WelcomeTourView: View {
                     if !core.permissionMonitor.isGranted {
                         Button(String(
                             localized: "settings.permissions.grant",
-                            defaultValue: "Grant Accessibility Access…"
+                            defaultValue: "Allow Volume and Brightness Keys…"
                         )) {
-                            core.requestAccessibilityAccess()
+                            requestGrant()
                         }
                     }
                 }

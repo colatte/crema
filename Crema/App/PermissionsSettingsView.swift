@@ -15,6 +15,7 @@ import SwiftUI
 /// what asks for it.
 struct PermissionsSettingsView: View {
     let core: AppCore
+    @State private var askedForGrant = false
 
     private var granted: Bool { core.permissionMonitor.isGranted }
     /// Nil until the first read lands: "no answer yet" is a state this row says
@@ -45,12 +46,17 @@ struct PermissionsSettingsView: View {
                             .accessibilityHidden(true)
                     }
                 } label: {
-                    Text(String(localized: "settings.permissions.accessibility", defaultValue: "Accessibility"))
+                    // The pane's own name, so the row and System Settings agree.
+                    Text(PermissionPane.current.name)
                 }
 
                 if !granted {
-                    Button(String(localized: "settings.permissions.grant", defaultValue: "Grant Accessibility Access…")) {
+                    Button(String(localized: "settings.permissions.grant", defaultValue: "Allow Volume and Brightness Keys…")) {
+                        askedForGrant = true
                         core.requestAccessibilityAccess()
+                    }
+                    if askedForGrant, PermissionPane.current.needsSteps {
+                        PermissionSteps()
                     }
                 }
             } header: {
@@ -59,7 +65,7 @@ struct PermissionsSettingsView: View {
                 Text(String(
                     localized: "settings.permissions.footer",
                     // swiftlint:disable:next line_length - one line, so check-catalog.py reads the defaultValue
-                    defaultValue: "With Accessibility, Crema notices the volume and brightness keys and can show its own indicators. Without it, the app still works, but it can’t notice those keys. No need to restart after you allow it."
+                    defaultValue: "With this access, Crema notices the volume and brightness keys and can show its own indicators. Without it, the app still works, but it can’t notice those keys. No need to restart after you allow it."
                 ))
                 .settingsFootnote()
             }

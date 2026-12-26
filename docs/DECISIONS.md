@@ -22,7 +22,7 @@ listed here in the same diff.
 - **Brightness, BetterDisplay and audio output:** [key-origin-brightness-gate](#key-origin-brightness-gate), [betterdisplay-osd-source](#betterdisplay-osd-source), [the-neighbour-indicator-is-borrowed](#the-neighbour-indicator-is-borrowed), [neighbour-features-are-not-identifiers](#neighbour-features-are-not-identifiers), [external-brightness-is-write-only](#external-brightness-is-write-only), [the-bar-never-outruns-the-screen](#the-bar-never-outruns-the-screen), [the-output-glyph-names-only-what-it-knows](#the-output-glyph-names-only-what-it-knows).
 - **Displays, panels and hover:** [hud-belongs-to-its-display](#hud-belongs-to-its-display), [hud-target-is-a-role](#hud-target-is-a-role), [hover-follows-the-eye](#hover-follows-the-eye), [the-slit-is-found-from-its-edges](#the-slit-is-found-from-its-edges), [a-panel-leaves-the-roster-before-it-closes](#a-panel-leaves-the-roster-before-it-closes), [one-screen-reading-per-edge](#one-screen-reading-per-edge).
 - **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled).
-- **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [login-item-intent](#login-item-intent).
+- **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [the-grant-asks-for-one-app](#the-grant-asks-for-one-app), [login-item-intent](#login-item-intent).
 - **Concurrency and lifecycle:** [read-deadline-pool-rule](#read-deadline-pool-rule), [async-signature-is-not-a-suspension-point](#async-signature-is-not-a-suspension-point), [child-process-deadline](#child-process-deadline), [assumed-isolation-is-measured](#assumed-isolation-is-measured), [teardown-seam-that-cannot-be-honoured](#teardown-seam-that-cannot-be-honoured), [the-composition-root-draws-a-turn-later](#the-composition-root-draws-a-turn-later).
 - **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-update-crosses-a-certificate](#the-update-crosses-a-certificate), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
 - **Retired with the lock-screen card:** [the-lock-screen-is-a-space](#the-lock-screen-is-a-space), [the-cover-comes-from-the-archive-not-the-store](#the-cover-comes-from-the-archive-not-the-store), [animated-artwork-is-withheld-not-missing](#animated-artwork-is-withheld-not-missing), [the-lock-surface-is-a-card](#the-lock-surface-is-a-card), [the-click-was-the-last-thing-holding-the-lookup-up](#the-click-was-the-last-thing-holding-the-lookup-up), [the-card-takes-the-material-it-was-refusing](#the-card-takes-the-material-it-was-refusing), [the-card-was-thin-because-it-was-small](#the-card-was-thin-because-it-was-small), [the-lock-card-is-light-and-lives-on-a-module](#the-lock-card-is-light-and-lives-on-a-module).
@@ -2563,6 +2563,35 @@ no-op, so a button there would be one that does nothing. The arrow finds the
 icon as the one window of this process at the status-bar level, read by public
 properties alone; macOS builds that window a moment after launch, so the arrow
 asks a few times and, finding none on a screen, does not show.
+
+### the-grant-asks-for-one-app
+From macOS 27.3 the grant behind the key tap has two sizes: control of the whole
+Mac, or of chosen apps only. Crema tells people to choose one app, any app, and
+never to override the system's protections. The narrow grant is enough because
+Crema controls no app: it has no `AXUIElement` call and posts no event, it only
+taps system-defined events. Measured on macOS 27.3.1 (2026-12-25) with Calculator
+alone allowed: the tap installs, a volume or brightness key is consumed (with
+suppression on, macOS's own indicator stays away), and it holds across a relaunch.
+Invalidated by a macOS where that grant leaves the native indicator showing.
+
+Apple documents what the narrow grant lets an app control and says nothing of
+event taps, so this rests on the measurement. The steps name Calculator because
+every Mac has it and "any app" alone leaves the person choosing; the line under
+them says why, since the choice makes no sense without it.
+
+`AXIsProcessTrusted()` answers true for the narrow grant (AXUIElement.h, macOS
+27.3 SDK), which here is the right answer: do not swap it for
+`kAXTrustedCheckTargetAllApplications`, which would call a working install
+broken. Asking for one app directly (`kAXTrustedCheckOptionTargetBundleIdentifier`
+with the prompt) shows nothing: a signed probe got no dialog and macOS logged
+`notEntitled`. That is why there are steps and not a button. They are pictures of
+what to click and appear only once the person has asked, with System Settings
+open: before that, the screen says why and nothing else.
+
+The pane's name follows the running macOS (`PermissionPane`) and appears only
+where it helps someone find the pane. Buttons say what the grant is for, which
+no rename touches. macOS 27.3 also keeps a pane called Accessibility, for
+assistive apps only, so the old name there is a wrong address, not an old one.
 
 ### the-chrome-is-not-the-guarantee
 The per-display style control has to refuse a style the screen cannot draw. The

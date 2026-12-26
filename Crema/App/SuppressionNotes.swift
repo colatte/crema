@@ -31,13 +31,13 @@ struct SuppressionNotes: View {
             ))
             // Two different absences behind one disabled switch, and only one of
             // them is the reader's to fix. Told apart because a joint gate says
-            // "needs Accessibility access" to someone who has already granted it —
+            // "needs access" to someone who has already granted it —
             // accusing the user of withholding the one thing they did, with no way
             // to make the sentence go away.
             if !core.permissionMonitor.isGranted {
                 Text(String(
                     localized: "settings.hud.suppress.needsPermission",
-                    defaultValue: "Needs Accessibility access. Until then, macOS keeps showing its own indicators."
+                    defaultValue: "Needs access to the volume and brightness keys. Until then, macOS keeps showing its own indicators."
                 ))
                 .foregroundStyle(.orange)
             } else if core.osdSuppressor == nil {
