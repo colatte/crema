@@ -9,8 +9,8 @@ struct NotchStyle: PresentationStyle {
     /// bar flanking the slit — kept tight (5 pt, hardware-calibrated), which
     /// the overshoot pin admits because the lateral edges are static: the
     /// width is invariant across the VISIBLE states (the morph only travels
-    /// height), and the empty crossing never travels geometry at all (a fade
-    /// at the final rect — docs/STATE-FLOW.md, animation contract 1). Below, the band
+    /// height), and the empty crossing pours the outline downward over a rect
+    /// that never moves (docs/CONTRACTS.md, MG1). Below, the band
     /// hangs over app content (a little more forgiveness); the top edge is
     /// the screen edge — pinned, only reachable where another display stacks
     /// above, and the comfort band alone covers that rare crossing.
@@ -163,6 +163,9 @@ enum NotchMetrics {
     /// exact frame, so differing insets would jiggle edges during the
     /// crossfade — the shared constant is what pins them together.
     static let contentPaddingHorizontal: CGFloat = 12
+    /// How far above its place the content starts while the outline pours out.
+    /// Taste, not measured.
+    static let contentRise: CGFloat = 8
     /// Compact band content: the small cover with its single-line title and
     /// the waveform, sized to sit inside the 44 pt drop.
     ///

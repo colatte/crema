@@ -31,6 +31,37 @@ struct SurfaceAnimationTests {
         }
     }
 
+    @Test func theNotchsBounceStaysInTheWindowAndInItsHoverBand() {
+        let damping = SurfaceAnimation.emergeDamping
+        let overshootFraction = exp(-damping * .pi / (1 - damping * damping).squareRoot())
+        // The tallest slit in the fixtures is 32 pt; 40 leaves room for a deeper one.
+        let travel = 40 + NotchMetrics.expandedDrop
+        #expect(overshootFraction * travel <= SurfaceAnimation.overshootHeadroom)
+        #expect(overshootFraction * travel <= NotchStyle().hoverExitMargins.bottom)
+    }
+
+    @Test func theNotchsOutlineSpringsAcrossTheEmptyBoundary() {
+        typealias Motion = SurfaceAnimation
+        #expect(Motion.notchOutline(fromEmpty: true, toEmpty: false, expanding: false, isHUD: false, reduceMotion: false) == Motion.emerge)
+        #expect(Motion.notchOutline(fromEmpty: true, toEmpty: false, expanding: true, isHUD: false, reduceMotion: false) == Motion.emerge)
+        // Back up on the spring that cannot bounce against the menu bar.
+        #expect(Motion.notchOutline(fromEmpty: false, toEmpty: true, expanding: false, isHUD: false, reduceMotion: false) == Motion.close)
+        // Between visible layouts it is the geometry every skin has, the HUD's included.
+        #expect(Motion.notchOutline(fromEmpty: false, toEmpty: false, expanding: true, isHUD: false, reduceMotion: false) == Motion.open)
+        #expect(Motion.notchOutline(fromEmpty: false, toEmpty: false, expanding: false, isHUD: true, reduceMotion: false) == Motion.close)
+    }
+
+    @Test func aHUDLeavesTheSlitQuickerThanThePlayer() {
+        typealias Motion = SurfaceAnimation
+        #expect(Motion.notchOutline(fromEmpty: true, toEmpty: false, expanding: false, isHUD: true, reduceMotion: false) == Motion.emergeHUD)
+        #expect(Motion.emergeHUDResponse < Motion.openResponse)
+    }
+
+    @Test(arguments: [(true, false), (false, true), (false, false)])
+    func theNotchsOutlineLandsDryUnderReduceMotion(fromEmpty: Bool, toEmpty: Bool) {
+        #expect(SurfaceAnimation.notchOutline(fromEmpty: fromEmpty, toEmpty: toEmpty, expanding: true, isHUD: true, reduceMotion: true) == nil)
+    }
+
     // MARK: - Geometry provenance (appear/disappear snaps, morph between visible)
 
     @Test func appearanceFromHiddenSnapsGeometry() {

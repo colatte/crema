@@ -13,8 +13,9 @@ import SwiftUI
 /// pixels are visible. The surface is sized per state (`surfaceStateSizes`) and
 /// top-anchored inside the fixed window (sized to the largest state plus
 /// overshoot headroom): all visible motion is SwiftUI's, under one morphing
-/// outline, so no frame can ever show the material as a raw rectangle. Only the
-/// inner content crossfades.
+/// outline, so no frame can ever show the material as a raw rectangle. The
+/// outline pours out of the slit on an appearance and back into it on a
+/// disappearance, over a rect that never moves; only the inner content crossfades.
 @MainActor
 struct NotchView: View, SurfaceStyleBody {
     /// The shared surface vocabulary (SurfaceStyleCore); aliased so call sites
@@ -52,12 +53,11 @@ struct NotchView: View, SurfaceStyleBody {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // Geometry: the frame morphs only between visible layouts; an appearance
         // from or disappearance to `.empty` snaps it (geometryAnimation → nil), so
-        // the black surface lands at its final drop instead of telescoping the
-        // expanded↔compact height across the fade (the fade lives on the opacity,
-        // the flare on its own snap — both in `surface`). The onChange advances
-        // the provenance the gate reads, afterward, so this pass gets the true
-        // FROM. Keyed on layoutKind, not the whole state, so HUD/scrubber value
-        // ticks aren't animated.
+        // the content is laid out at its final drop from the first frame and the
+        // outline alone travels over it (`outlineAnimation`, in `surface`). The
+        // onChange advances the provenance the gate reads, afterward, so this pass
+        // gets the true FROM. Keyed on layoutKind, not the whole state, so
+        // HUD/scrubber value ticks aren't animated.
         .animation(geometryAnimation, value: layoutKind)
         // Toggling view-only resizes the band while it is open — a visible morph,
         // so it honors Reduce Motion (nil) like the geometry spring.
@@ -78,21 +78,22 @@ struct NotchView: View, SurfaceStyleBody {
         // off it: an appearance moves nothing and leaves the fade below to carry
         // it, and under Reduce Motion the layouts land dry.
         .animation(contentAnimation, value: layoutKind)
+        // The content comes down with the edge that uncovers it, and leaves before
+        // the edge comes back up.
+        .opacity(isPoured ? 1 : 0)
+        .offset(y: isPoured ? 0 : -NotchMetrics.contentRise)
+        .animation(contentCrossingAnimation, value: layoutKind)
         // Uniform opaque black, no material and no stroke: the notch style
         // camouflages with the physical cutout (Dynamic Island), so any gray or
         // highlight would read as a seam against the hardware. The vibrancy
         // material is the floating skins' look — they float free and need no
         // camouflage.
         // The clip also bounds mid-morph content, which the fixed window
-        // (larger than every state) never crops.
-        .background(Color.black)
+        // (larger than every state) never crops. Filled as the shape, not as a
+        // colour under the clip: the spring draws the outline past the rect, where
+        // a colour sized to the rect would leave the bounce empty.
+        .background(shape.fill(Color.black))
         .clipShape(shape)
-        // The flare is geometry too: the expanded outline opens into wider radii,
-        // so it morphs compact/HUD↔expanded but SNAPS across the empty boundary and
-        // holds the last-visible flare while hidden — same provenance gate as the
-        // frame. Keyed on the expanded-ness so it fires only when the flare
-        // actually changes (never on the compact↔HUD same-shape transition).
-        .animation(geometryAnimation, value: shapeIsExpanded)
         // Fixed black background ⇒ fixed dark palette, regardless of the
         // system appearance.
         .environment(\.colorScheme, .dark)
@@ -103,18 +104,24 @@ struct NotchView: View, SurfaceStyleBody {
             // bare. This rect covers them at the full slit width; its
             // geometry never changes during the morph, so its own edges never
             // re-rasterize — exactly the at-rest configuration that is clean.
+            // Only the outline cuts it, while its edge crosses the slit.
             if let width = slitUnderlayWidth {
-                Color.black.frame(width: width, height: slitInset)
+                NotchSlitBand(slitHeight: slitInset, outline: shape)
+                    .fill(Color.black)
+                    .frame(width: width)
             }
         }
-        .opacity(layoutKind == .empty ? 0 : 1)
+        // One animation for the whole outline, depth and flare: the flare morphs
+        // compact/HUD↔expanded, and a hidden surface holds the last-visible one.
+        .animation(outlineAnimation, value: layoutKind)
+        // The outline already draws nothing while hidden; the fade is what is left
+        // of the crossing under Reduce Motion.
+        .opacity(layoutKind == .empty && reduceMotion ? 0 : 1)
         // Hidden, the surface still draws what it faded out with (`drawnContent`):
         // out of reach of VoiceOver, and its loops stopped.
         .accessibilityHidden(layoutKind == .empty)
         .environment(\.surfaceIsShown, layoutKind != .empty)
-        // The appearance/disappearance fade (`fadeAnimation`, where its reach is
-        // stated): opacity keeps its spring while the geometry and flare snap, so
-        // a surface born from hidden fades in at its final drop.
+        // The Reduce Motion fade (`fadeAnimation`, where its reach is stated).
         .animation(fadeAnimation, value: layoutKind)
     }
 
@@ -142,11 +149,36 @@ struct NotchView: View, SurfaceStyleBody {
     /// The morphing outline: bottom corners flare more than the top, and the
     /// radii open up when expanded. Keyed on the EFFECTIVE
     /// layout so a hidden surface keeps the flare it faded out with.
-    private var shape: NotchShape { Self.shape(for: effectiveLayoutKind) }
+    private var shape: NotchShape {
+        var shape = Self.shape(for: effectiveLayoutKind)
+        shape.depth = isPoured ? surfaceSize?.height : 0
+        return shape
+    }
 
-    /// Whether the current flare is the expanded one — the animation key, so the
-    /// shape spring fires only when the outline actually changes.
-    private var shapeIsExpanded: Bool { effectiveLayoutKind == .expanded }
+    /// Whether the outline is out of the slit. Under Reduce Motion it never goes
+    /// back in: the surface fades where it stands.
+    private var isPoured: Bool { Self.isPoured(layoutKind, reduceMotion: reduceMotion) }
+
+    nonisolated static func isPoured(_ kind: LayoutKind, reduceMotion: Bool) -> Bool {
+        kind != .empty || reduceMotion
+    }
+
+    private var outlineAnimation: Animation? {
+        SurfaceAnimation.notchOutline(
+            fromEmpty: provenance.previous == .empty,
+            toEmpty: layoutKind == .empty,
+            expanding: isExpanded,
+            isHUD: layoutKind == .hud,
+            reduceMotion: reduceMotion
+        )
+    }
+
+    private var contentCrossingAnimation: Animation? {
+        SurfaceAnimation.respecting(
+            reduceMotion: reduceMotion,
+            layoutKind == .empty ? SurfaceAnimation.notchContentExit : SurfaceAnimation.emergence(isHUD: layoutKind == .hud)
+        )
+    }
 
     nonisolated static func shape(for kind: LayoutKind) -> NotchShape {
         switch kind {
@@ -158,8 +190,8 @@ struct NotchView: View, SurfaceStyleBody {
     }
 
     /// Rule-derived size for the EFFECTIVE layout; a hidden surface freezes the
-    /// last-visible rect (`effectiveLayoutKind`) so appearing/disappearing is a
-    /// fade in place, never a telescope across the expanded↔compact drop.
+    /// last-visible rect (`effectiveLayoutKind`) so the outline crosses over a rect
+    /// that holds still, never a telescope across the expanded↔compact drop.
     private var surfaceSize: CGSize? {
         guard let stateSizes else { return nil }
         return Self.surfaceSize(for: effectiveLayoutKind, in: stateSizes, showsControls: showsControls)

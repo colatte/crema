@@ -13,7 +13,7 @@
 
 ## Motion and geometry
 
-**MG1 — Provenance-aware / frozen-empty motion contract.** An appearance from hidden or a disappearance to hidden is an opacity fade AT THE FINAL (last-visible) rect: surface geometry — frame size AND corner radius — must not travel across an empty↔visible boundary. Only visible↔visible transitions (compact↔expanded, nowPlaying↔HUD) morph under the directional spring; a hidden surface freezes the last-VISIBLE layout's rect, never snapping to compact behind a fading HUD nor mirror-shrinking on dismissal.
+**MG1 — Provenance-aware / frozen-empty motion contract.** An appearance from hidden or a disappearance to hidden is an opacity fade AT THE FINAL (last-visible) rect: surface geometry — frame size AND corner radius — must not travel across an empty↔visible boundary. Only visible↔visible transitions (compact↔expanded, nowPlaying↔HUD) morph under the directional spring; a hidden surface freezes the last-VISIBLE layout's rect, never snapping to compact behind a fading HUD nor mirror-shrinking on dismissal. The notch keeps the rect still and pours its OUTLINE over it, radii included, out of the slit and back, with the opacity fade left for Reduce Motion (docs/DECISIONS.md: the-notch-pours-out-of-the-slit).
 
 **MG2 — Every layoutKind-keyed animation is provenance-aware across ALL its layers.** The from-hidden rule must govern each layer it touches — outer frame, corner radius, content/material clip, and opacity — not just the outermost, so no inner material springs past a snapped frame (the Card's two-round fix).
 
