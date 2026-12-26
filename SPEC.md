@@ -108,7 +108,7 @@ line (Conventions), which owns them — a second copy here is the one nobody upd
 - **AppKit** — borderless NSPanel; accessory app (LSUIElement).
 - **Target**: macOS on Apple Silicon and Intel, with and without a notch.
 - **Auxiliary bridges**: mediaremote-adapter (a Perl bridge) for now playing on **all supported versions**, with a JXA fallback and an availability check — never MediaRemote directly (constraint 1; a single path avoids branching by version).
-- **Distribution**: direct download, outside the Mac App Store (private API use rules it out). Signing through `scripts/release.sh`, which supports three modes (ad-hoc / self-signed / Developer ID + notarization); what ships is **self-signed** (a stable code identity, so the Accessibility grant persists; Gatekeeper still asks for "Open Anyway"; Developer ID awaits an Apple Developer account — see "Planned / not implemented"). Auto-update through **integrated Sparkle**, compiled in Release only: the cycle is live, with the appcast published on GitHub Pages. `release.sh` regenerates the signed `docs/appcast.xml` on every release; publishing is a commit+push the script prints and never runs.
+- **Distribution**: direct download, outside the Mac App Store (private API use rules it out). Signing through `scripts/release.sh`, which supports three modes (ad-hoc / self-signed / Developer ID + notarization); what ships is **Developer ID, notarized and stapled**: a stable code identity, so the Accessibility grant persists between releases, and the downloaded `.dmg` and app open with no "unidentified developer" warning (`spctl --assess` accepts both). Auto-update through **integrated Sparkle**, compiled in Release only: the cycle is live, with the appcast published on GitHub Pages. `release.sh` regenerates the signed `docs/appcast.xml` on every release; publishing is a commit+push the script prints and never runs.
 - **App name**: **Crema** (bundle ID `com.colatte.crema`).
 
 ## Technical constraints
@@ -151,12 +151,6 @@ Acceptance criteria (when implemented):
 - With BetterDisplay managing a monitor's audio, a volume key with the pointer on it draws the bar on that monitor and writes it over the neighbour's channel; without BetterDisplay, system volume operates as always.
 - A brightness key aimed at an external display is applied by Crema and verified, with the bar drawn only on that display; a failure hands the key back to the system like any other.
 - With both BetterDisplay and Lunar installed, Settings lists the two integrations and allows only one active at a time; no OSD event is rendered twice.
-
-### Notarized distribution (the script path exists; the shipped artifact is self-signed)
-
-What is **not implemented** is the distribution: the app the user downloads is self-signed, and first launch requires "Open Anyway" (the README documents the step). The Developer ID + notarization path is already written in `release.sh` — hardened runtime + entitlements, `notarytool submit --wait`, `stapler staple`, including the adapter's nested Mach-O — and depends only on an Apple Developer account existing.
-
-Acceptance criterion (when activated): the downloaded `.dmg` opens with no "unidentified developer" warning; `spctl --assess` accepts the app.
 
 ## Open decisions
 

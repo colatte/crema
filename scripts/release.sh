@@ -3,11 +3,11 @@
 # release.sh — build a production Crema.app, package it as Crema.dmg, and regenerate
 # the Sparkle appcast. Usage: ./scripts/release.sh <version>   (e.g. ./scripts/release.sh 1.0.0)
 #
-# Signing modes, by CREMA_SIGN_IDENTITY: empty = ad-hoc (local/testing). A
-# "Developer ID Application: …" cert = Developer ID (sign + notarize + staple) via the
-# CREMA_NOTARY_PROFILE keychain profile (default "CremaNotary"). Any other non-empty
-# identity = self-signed: signs with a stable code identity so the Accessibility grant
-# persists across releases, but is not notarized (Apple only notarizes Developer ID).
+# Signing modes, by CREMA_SIGN_IDENTITY: unset = the "Developer ID Application" cert in the
+# keychain, which is what ships (sign + notarize + staple, via the CREMA_NOTARY_PROFILE
+# keychain profile, default "CremaNotary"). Set but empty (CREMA_SIGN_IDENTITY=) = ad-hoc
+# (local/testing). Any other identity = self-signed: a stable code identity, but not
+# notarized (Apple only notarizes Developer ID), so Gatekeeper refuses it at first launch.
 #
 # Identity builds (self-signed or Developer ID) also re-sign the nested Sparkle code with
 # our identity and regenerate docs/appcast.xml; ad-hoc is a throwaway test build and does
@@ -105,9 +105,10 @@ DMG_VERSIONED="$REPO_ROOT/Crema-$VERSION.dmg"   # byte-identical copy of Crema.d
 STAGING_DIR="$REPO_ROOT/build/appcast-staging"  # holds ONLY the new dmg so generate_appcast emits a one-item feed
 APPCAST="$REPO_ROOT/docs/appcast.xml"           # versioned; regenerated here, published by a push to main (Pages serves /docs)
 
-# Signing mode: empty = ad-hoc; "Developer ID Application …" = Developer ID + notarize; any other non-empty = self-signed (sign only).
+# Signing mode: unset = Developer ID + notarize; set but empty = ad-hoc; an identity not starting with "Developer ID Application" = self-signed (sign only).
+# The default is the certificate's kind, not its full name: codesign matches a substring, and aborts as ambiguous if the keychain holds two.
 # NOTARY_PROFILE is a notarytool keychain profile created once out of band; no secret lives here.
-SIGN_IDENTITY="${CREMA_SIGN_IDENTITY:-}"
+SIGN_IDENTITY="${CREMA_SIGN_IDENTITY-Developer ID Application}"
 NOTARY_PROFILE="${CREMA_NOTARY_PROFILE:-CremaNotary}"
 ENTITLEMENTS="$REPO_ROOT/Crema.entitlements"
 SELF_SIGNED_ENTITLEMENTS="$REPO_ROOT/Crema-SelfSigned.entitlements"
@@ -338,7 +339,8 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     # Identity string picks the shape: "Developer ID Application …" = Developer ID (notarizable); any other non-empty = self-signed (sign only).
     [[ -f "$ENTITLEMENTS" ]] || fail "Entitlements file not found: $ENTITLEMENTS"
     security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGN_IDENTITY" \
-        || fail "Signing identity not in the keychain: '$SIGN_IDENTITY'. List them with: security find-identity -v -p codesigning"
+        || fail "Signing identity not in the keychain: '$SIGN_IDENTITY'. List them with: security find-identity -v -p codesigning
+    For a local test build with no certificate, run with CREMA_SIGN_IDENTITY= (empty)."
     if [[ "$SIGN_IDENTITY" == "Developer ID Application"* ]]; then
         TIMESTAMP_FLAG=--timestamp   # Apple recommends a timestamp for Developer ID/notarization
         RUNTIME_FLAG="--options runtime"   # notarization requires hardened runtime; the real Team ID satisfies library validation
@@ -451,8 +453,8 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     info "All ${#CONSISTENCY_ITEMS[@]} nested binaries match the app: $APP_LEAF (team ${APP_TEAM:-none})"
 
     # The leaf certificate's SHA-256, for the Release body: a first install happens outside
-    # Sparkle, so the EdDSA signature does not protect it, and "Open Anyway" accepts any
-    # certificate. Published beside the DMG's digest, it is what a person can check by hand.
+    # Sparkle, so the EdDSA signature does not protect it, and Gatekeeper accepts any
+    # developer's notarized app, not only this one. Published beside the DMG's digest, it is what a person can check by hand.
     codesign -d --extract-certificates="$BUILD_DIR/signing-cert" "$APP" >/dev/null 2>&1 \
         || fail "could not extract the signing certificate from $APP_NAME"
     CERT_SHA256="$(shasum -a 256 "$BUILD_DIR/signing-cert0" | cut -d' ' -f1)"

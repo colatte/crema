@@ -84,7 +84,7 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 
 - Stack: Swift 6 mode, SwiftUI over borderless NSPanels, accessory app; target
   macOS 14 on the macOS 27 SDK; one dependency, Sparkle 2.9.4 exact. Shipping
-  is self-signed; the release ritual: docs/RELEASE-GUIDE.md.
+  is Developer ID, notarized; the release ritual: docs/RELEASE-GUIDE.md.
 - Naming: one main type per file; a protocol names the capability (`Source`),
   an implementation technology + capability (`BetterDisplayOSDSource`).
 - Language: names, comments, tests and docs in English, one language per name.

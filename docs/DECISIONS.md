@@ -24,7 +24,7 @@ listed here in the same diff.
 - **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled).
 - **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [login-item-intent](#login-item-intent).
 - **Concurrency and lifecycle:** [read-deadline-pool-rule](#read-deadline-pool-rule), [async-signature-is-not-a-suspension-point](#async-signature-is-not-a-suspension-point), [child-process-deadline](#child-process-deadline), [assumed-isolation-is-measured](#assumed-isolation-is-measured), [teardown-seam-that-cannot-be-honoured](#teardown-seam-that-cannot-be-honoured), [the-composition-root-draws-a-turn-later](#the-composition-root-draws-a-turn-later).
-- **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
+- **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-update-crosses-a-certificate](#the-update-crosses-a-certificate), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
 - **Retired with the lock-screen card:** [the-lock-screen-is-a-space](#the-lock-screen-is-a-space), [the-cover-comes-from-the-archive-not-the-store](#the-cover-comes-from-the-archive-not-the-store), [animated-artwork-is-withheld-not-missing](#animated-artwork-is-withheld-not-missing), [the-lock-surface-is-a-card](#the-lock-surface-is-a-card), [the-click-was-the-last-thing-holding-the-lookup-up](#the-click-was-the-last-thing-holding-the-lookup-up), [the-card-takes-the-material-it-was-refusing](#the-card-takes-the-material-it-was-refusing), [the-card-was-thin-because-it-was-small](#the-card-was-thin-because-it-was-small), [the-lock-card-is-light-and-lives-on-a-module](#the-lock-card-is-light-and-lives-on-a-module).
 
 ## Jurisprudence — bug classes we ruled on
@@ -844,7 +844,7 @@ The launch-at-login registration lives beyond the Background Task Management
 boundary, and macOS revokes it when the bundle's code identity changes —
 observed on hardware; Apple does not document the rule — a rebuild, a
 reinstall, and, in one stroke for every installed user, a
-move to Developer ID. Observed on hardware, the loss is a boot where the app
+release signed by another certificate. Observed on hardware, the loss is a boot where the app
 simply never launches, the system logs nothing at all, and a ghost record lingers
 until System Settings prunes it. With the system status as the ONLY source of truth,
 the user's choice vanishes silently — the toggle reads off and no one is any
@@ -3019,8 +3019,21 @@ still runs code in it, the same class docs/KNOWN-GAPS.md records for the adapter
 Never add `allow-dyld-environment-variables`: it reopens what the runtime closes.
 The designated requirement does not read the runtime flag, so the Accessibility
 grant should survive the update; not measured on an updated install.
-Reopening gate: a Developer ID account, which makes validation pass with a real
-Team ID and lets the exception go.
+Scope: a self-signed build, which a fork can make and which does not ship. Releases
+are signed with a Developer ID, whose Team ID satisfies validation, so they carry
+the runtime on every binary and no exception.
+
+### the-update-crosses-a-certificate
+An installed copy signed by one certificate accepts an update signed by another, as
+long as the EdDSA key is the same. Measured with Sparkle 2.9.4 on macOS 27.3.1
+(2026-12-25): a self-signed build, fed a signed local appcast, downloaded,
+validated and installed a Developer ID build over itself, and the result passed
+`codesign --verify --deep --strict` and launched. Why it matters: the certificate
+expires and gets replaced, and the EdDSA key is the one that cannot. Never change
+both in the same release: nothing would be left to authenticate the update.
+What does not cross is what macOS ties to the code identity: the Accessibility
+grant and the login item (`login-item-intent`), which users set again once, so
+that release's notes say so.
 
 ### the-output-glyph-names-only-what-it-knows
 The volume HUD draws the kind of device the sound goes to, and two facts bound
