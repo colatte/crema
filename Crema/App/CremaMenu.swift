@@ -181,7 +181,7 @@ struct CremaMenu: View {
         case .accessibilityMissing:
             String(
                 localized: "menu.accessibilityWarning",
-                defaultValue: "Without it, Crema can’t react to the volume or brightness keys"
+                defaultValue: "Without this, Crema can’t react to those keys"
             )
         case .suppressionSuspended(let domains):
             suspendedText(domains)
@@ -254,7 +254,7 @@ struct CremaMenu: View {
     private func title(for action: MenuStatus.Action) -> String {
         switch action {
         case .grantAccessibility:
-            String(localized: "menu.grantAccessibility", defaultValue: "Grant Accessibility Access…")
+            String(localized: "menu.grantAccessibility", defaultValue: "Allow Volume and Brightness Keys…")
         case .retrySuppression:
             String(localized: "menu.osdSuspended.retry", defaultValue: "Try Again")
         case .openPermissionsTab:

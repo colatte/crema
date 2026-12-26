@@ -36,7 +36,7 @@ body:
         - Crema version (Settings → About):
         - Style in use:
         - Displays, and whether BetterDisplay manages any of them:
-        - Accessibility access granted:
+        - Permission for the volume and brightness keys granted (Settings → Permissions):
         - "Replace the system indicators" on:
     validations:
       required: true

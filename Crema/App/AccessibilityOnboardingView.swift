@@ -15,19 +15,27 @@ struct AccessibilityOnboardingView: View {
     let monitor: AccessibilityPermissionMonitor
     let openSettings: () -> Void
     let dismiss: () -> Void
+    @State private var asked = false
+
+    private var showsSteps: Bool { asked && !monitor.isGranted && PermissionPane.current.needsSteps }
 
     var body: some View {
         VStack(spacing: 14) {
-            Image(systemName: monitor.isGranted ? "checkmark.circle.fill" : "accessibility")
+            Image(systemName: monitor.isGranted ? "checkmark.circle.fill" : "keyboard")
                 .font(.system(size: 44))
                 .foregroundStyle(monitor.isGranted ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
 
-            Text(String(localized: "onboarding.title", defaultValue: "Accessibility access for Crema"))
+            Text(String(localized: "tour.step.accessibility.title", defaultValue: "Let Crema notice the volume and brightness keys"))
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
 
-            AccessibilityPurposeList()
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if showsSteps {
+                PermissionSteps()
+                    .padding(.vertical, 6)
+            } else {
+                AccessibilityPurposeList()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
             Text(String(
                 localized: "onboarding.grantDetection",
@@ -52,6 +60,7 @@ struct AccessibilityOnboardingView: View {
                     .buttonStyle(.borderedProminent)
                 } else {
                     Button(String(localized: "onboarding.openSettings", defaultValue: "Open System Settings…")) {
+                        asked = true
                         openSettings()
                     }
                     .buttonStyle(.borderedProminent)

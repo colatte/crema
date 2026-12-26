@@ -1039,8 +1039,9 @@ extension AppCore {
 /// called from Settings too.)
 @MainActor
 extension AppCore {
-    /// Requests the permission (system prompt registers the app in the
-    /// Accessibility list) and deep-links to the exact Settings pane.
+    /// Requests the permission (the request is what makes macOS offer the app
+    /// in the pane) and deep-links to that pane. The anchor kept its old name
+    /// when macOS renamed the pane.
     func requestAccessibilityAccess() {
         Self.requestAccessibility(accessibilityPermission, thenOpenSettings: {
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
@@ -1051,8 +1052,8 @@ extension AppCore {
 
     /// Standalone and static so a test pins the sequence without booting the
     /// graph (same reason as the login-item and wake seams). The ORDER is the
-    /// contract, not a detail: the prompt is what registers the app in the
-    /// Accessibility list, so opening the pane first — or without asking at all —
+    /// contract, not a detail: the request is what makes macOS offer the
+    /// app in the pane, so opening the pane first — or without asking at all —
     /// lands the user on a list Crema is not in, with nothing to switch on.
     static func requestAccessibility(_ permission: any AccessibilityPermission, thenOpenSettings: () -> Void) {
         permission.requestAccess()
@@ -1073,7 +1074,7 @@ extension AppCore {
         )
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = [.titled, .closable]
-        window.title = String(localized: "onboarding.title", defaultValue: "Accessibility access for Crema")
+        window.title = String(localized: "tour.step.accessibility.title", defaultValue: "Let Crema notice the volume and brightness keys")
         window.isReleasedWhenClosed = false
         window.center()
         onboardingWindow = window

@@ -398,13 +398,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Without it, Crema can’t react to the volume or brightness keys"
+            "value": "Without this, Crema can’t react to those keys"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem ele, o Crema não reage às teclas de volume e brilho"
+            "value": "Sem isso, o Crema não reage a essas teclas"
           }
         }
       }
@@ -483,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grant Accessibility Access…"
+            "value": "Allow Volume and Brightness Keys…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permitir em Acessibilidade…"
+            "value": "Permitir as teclas de volume e brilho…"
           }
         }
       }
@@ -970,23 +970,6 @@
         }
       }
     },
-    "onboarding.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessibility access for Crema"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permissão de Acessibilidade"
-          }
-        }
-      }
-    },
     "osd.domain.keyboardBrightness": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,6 +1017,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "volume"
+          }
+        }
+      }
+    },
+    "permission.pane.accessibility": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acessibilidade"
+          }
+        }
+      }
+    },
+    "permission.pane.deviceControl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Control and Data Access"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controle do Dispositivo e Acesso a Dados"
+          }
+        }
+      }
+    },
+    "permission.pane.protectionOverride": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System & App Protection Override"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar Proteção do Sistema e dos Apps"
+          }
+        }
+      }
+    },
+    "permission.steps.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click + and choose Crema"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique em + e escolha o Crema"
+          }
+        }
+      }
+    },
+    "permission.steps.calculator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Calculator and click OK"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha a Calculadora e clique em OK"
+          }
+        }
+      }
+    },
+    "permission.steps.chooseApps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Choose Apps"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique em Escolher Apps"
+          }
+        }
+      }
+    },
+    "permission.steps.chooseApps.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Apps"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher Apps"
+          }
+        }
+      }
+    },
+    "permission.steps.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now, in System Settings"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora, nos Ajustes do Sistema"
+          }
+        }
+      }
+    },
+    "permission.steps.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & Security › %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e Segurança › %@"
+          }
+        }
+      }
+    },
+    "permission.steps.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS wants an app on this list, and any will do. Crema doesn’t control any of them."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS pede um app nessa lista, e qualquer um serve. O Crema não controla nenhum."
           }
         }
       }
@@ -1816,13 +1969,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needs Accessibility access. Until then, macOS keeps showing its own indicators."
+            "value": "Needs access to the volume and brightness keys. Until then, macOS keeps showing its own indicators."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisa da Acessibilidade. Até lá, o macOS continua mostrando os indicadores dele."
+            "value": "Precisa de acesso às teclas de volume e brilho. Até lá, o macOS continua mostrando os indicadores dele."
           }
         }
       }
@@ -2010,23 +2163,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Funcionando"
-          }
-        }
-      }
-    },
-    "settings.permissions.accessibility": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessibility"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acessibilidade"
           }
         }
       }
@@ -2241,13 +2377,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With Accessibility, Crema notices the volume and brightness keys and can show its own indicators. Without it, the app still works, but it can’t notice those keys. No need to restart after you allow it."
+            "value": "With this access, Crema notices the volume and brightness keys and can show its own indicators. Without it, the app still works, but it can’t notice those keys. No need to restart after you allow it."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Com a Acessibilidade, o Crema percebe as teclas de volume e brilho e pode mostrar os próprios indicadores. Sem ela, o app continua funcionando, mas não percebe essas teclas. Não é preciso reiniciar depois de permitir."
+            "value": "Com esse acesso, o Crema percebe as teclas de volume e brilho e pode mostrar os próprios indicadores. Sem ele, o app continua funcionando, mas não percebe essas teclas. Não é preciso reiniciar depois de permitir."
           }
         }
       }
@@ -2258,13 +2394,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grant Accessibility Access…"
+            "value": "Allow Volume and Brightness Keys…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permitir em Acessibilidade…"
+            "value": "Permitir as teclas de volume e brilho…"
           }
         }
       }
@@ -2282,6 +2418,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concedida"
+          }
+        }
+      }
+    },
+    "settings.permissions.keys": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume and brightness keys"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teclas de volume e brilho"
           }
         }
       }
@@ -2666,13 +2819,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accessibility is on for Crema."
+            "value": "Crema can notice the volume and brightness keys."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Acessibilidade está ativada para o Crema."
+            "value": "O Crema já percebe as teclas de volume e brilho."
           }
         }
       }

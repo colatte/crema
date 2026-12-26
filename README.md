@@ -93,7 +93,7 @@ step can be skipped, and the menu bar's **Welcome Tour…** brings it back.
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/assets/site/tour-welcome.webp" alt="The welcome tour's first step"></td>
-    <td align="center" width="50%"><img src="docs/assets/site/tour-accessibility.webp" alt="The welcome tour's Accessibility step, saying what the permission is for"></td>
+    <td align="center" width="50%"><img src="docs/assets/site/tour-accessibility.webp" alt="The welcome tour's permission step, saying what it is for"></td>
   </tr>
 </table>
 
@@ -156,15 +156,29 @@ a notch shows Notch as Card; Card and Classic work the same everywhere.
 </details>
 
 <details>
-<summary><b>Why does it ask for Accessibility?</b></summary>
+<summary><b>What permission does it ask for, and why?</b></summary>
 <br>
 
-So it can notice the volume and brightness keys, show its own brightness
-indicator and, if you choose, replace the system's. Without it Crema still
-shows what's playing and its volume indicator, which comes from the sound
-system rather than the keys. The brightness indicators need the keys, so they
+The one that lets it notice the volume and brightness keys. With it, Crema
+shows its own brightness indicator and, if you choose, replaces the system's. It
+only notices those keys, never what you type. Without it Crema still shows
+what's playing and its volume indicator, which comes from the sound system
+rather than the keys. The brightness indicators need the keys, so they
 can tell your change from the ambient light sensor's. You can grant it later
 from Settings → Permissions.
+
+macOS names that permission differently by version, always under System
+Settings → Privacy & Security: Accessibility up to macOS 26, Device Control and
+Data Access on 27.0 to 27.2, and System & App Protection Override from 27.3.
+
+On 27.3 and later you don't need to give Crema control of your Mac:
+
+1. Click **+** and choose Crema.
+2. Click **Choose Apps**.
+3. Choose Calculator, then click **OK**.
+
+macOS wants at least one app there, and any will do: Crema doesn't control any
+of them.
 
 </details>
 

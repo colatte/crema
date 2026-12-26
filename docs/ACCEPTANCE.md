@@ -48,7 +48,9 @@
 8. Without the Accessibility permission the app keeps running without crashing —
    without key capture and therefore without the brightness HUDs (key origin is
    the gate; volume still works) — and signals that state in the menu bar;
-   granting the permission unlocks capture.
+   granting the permission unlocks capture. On macOS 27.3 and later the grant
+   is the one the steps on screen describe (Choose Apps, one app): with it, the
+   brightness HUD shows, and "Replace the system indicators" hides macOS's own.
 9. With the "reactive now playing" toggle **ON** (the default), a track change
    that arrives **playing** — a change that lands paused does not surface, and a
    paused app coming back is not news — or a play/pause originated outside the
@@ -106,14 +108,14 @@
 19. The first launch of a clean install opens the welcome tour (five steps;
     the player shows on the real screen, a sample when nothing plays, and a
     Mac with no built-in display is offered the switch that turns it on; the
-    Accessibility step flips to Continue live when the grant lands, comes back
+    permission step flips to Continue live when the grant lands, comes back
     to the front, and never advances on its own; a volume key on the key test
     raises Crema's HUD; the last step points an arrow at the menu bar icon).
     Finishing it — or closing the window — and relaunching shows nothing: the
     tour runs once per install, and the menu's Welcome Tour item reopens it
     from the first step. Closing it mid-step leaves no sample player and no
     arrow on screen. An install that already carries the Accessibility grant
-    still sees it once; the menu's "Grant Accessibility Access…" button remains
+    still sees it once; the menu's "Allow Volume and Brightness Keys…" button remains
     the manual path to the standalone permission window afterwards.
 20. ~~The lock-screen card.~~ **Retired** (docs/DECISIONS.md:
     the-lock-screen-was-built-and-taken-out). The app draws nothing over the
