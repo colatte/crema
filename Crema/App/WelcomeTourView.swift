@@ -124,8 +124,8 @@ struct WelcomeTourView: View {
 
     /// The way forward. On the permission step, before the grant, it is the plain
     /// way on and the grant itself is the step's own prominent button: two
-    /// buttons rather than one that does both, because granting is a system
-    /// prompt whose answer arrives later (the monitor picks it up live), so the
+    /// buttons rather than one that does both, because the grant is
+    /// made in System Settings and arrives later (the monitor picks it up live), so the
     /// button that asks cannot also be the button that advances without pretending
     /// the answer was yes. The way on names what declining costs, so going on
     /// without the grant is a choice the person can read.

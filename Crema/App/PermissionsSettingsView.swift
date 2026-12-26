@@ -46,8 +46,14 @@ struct PermissionsSettingsView: View {
                             .accessibilityHidden(true)
                     }
                 } label: {
-                    // The pane's own name, so the row and System Settings agree.
-                    Text(PermissionPane.current.name)
+                    // Named for what is granted, never for the pane: beside
+                    // "Granted", macOS 27.3's name would say Crema overrides the
+                    // system's protections, which it does not.
+                    Text(String(localized: "settings.permissions.keys", defaultValue: "Volume and brightness keys"))
+                    // Where the tiles would name the pane, there is nothing to add.
+                    if !granted, !PermissionPane.current.needsSteps {
+                        Text(PermissionPane.current.name)
+                    }
                 }
 
                 if !granted {

@@ -33,7 +33,6 @@ struct TourGrantStepsLayout: View {
             hero: { EmptyView() },
             content: {
                 PermissionSteps(tileWidth: 148)
-                    .padding(.top, 10)
                 Button(String(localized: "onboarding.openSettings", defaultValue: "Open System Settings…")) {
                     openSettings()
                 }

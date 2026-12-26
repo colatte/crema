@@ -159,16 +159,17 @@ a notch shows Notch as Card; Card and Classic work the same everywhere.
 <summary><b>What permission does it ask for, and why?</b></summary>
 <br>
 
-So it can notice the volume and brightness keys, show its own brightness
-indicator and, if you choose, replace the system's. Without it Crema still
-shows what's playing and its volume indicator, which comes from the sound
-system rather than the keys. The brightness indicators need the keys, so they
+The one that lets it notice the volume and brightness keys. With it, Crema
+shows its own brightness indicator and, if you choose, replaces the system's. It
+only notices those keys, never what you type. Without it Crema still shows
+what's playing and its volume indicator, which comes from the sound system
+rather than the keys. The brightness indicators need the keys, so they
 can tell your change from the ambient light sensor's. You can grant it later
 from Settings → Permissions.
 
-macOS names it differently by version, always under System Settings → Privacy &
-Security: Accessibility up to macOS 26, Device Control and Data Access on 27.0
-to 27.2, and System & App Protection Override from 27.3.
+macOS names that permission differently by version, always under System
+Settings → Privacy & Security: Accessibility up to macOS 26, Device Control and
+Data Access on 27.0 to 27.2, and System & App Protection Override from 27.3.
 
 On 27.3 and later you don't need to give Crema control of your Mac:
 

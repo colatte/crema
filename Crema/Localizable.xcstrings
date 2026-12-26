@@ -489,7 +489,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permitir Teclas de Volume e Brilho…"
+            "value": "Permitir as teclas de volume e brilho…"
           }
         }
       }
@@ -1153,6 +1153,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agora, nos Ajustes do Sistema"
+          }
+        }
+      }
+    },
+    "permission.steps.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & Security › %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e Segurança › %@"
           }
         }
       }
@@ -2383,7 +2400,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permitir Teclas de Volume e Brilho…"
+            "value": "Permitir as teclas de volume e brilho…"
           }
         }
       }
@@ -2401,6 +2418,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concedida"
+          }
+        }
+      }
+    },
+    "settings.permissions.keys": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume and brightness keys"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teclas de volume e brilho"
           }
         }
       }

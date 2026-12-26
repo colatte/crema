@@ -2589,8 +2589,9 @@ what to click and appear only once the person has asked, with System Settings
 open: before that, the screen says why and nothing else.
 
 The pane's name follows the running macOS (`PermissionPane`) and appears only
-where it helps someone find the pane. Buttons say what the grant is for, which
-no rename touches. macOS 27.3 also keeps a pane called Accessibility, for
+where it helps someone find the pane. Buttons and the Permissions row say what
+the grant is for, which no rename touches: beside "Granted", the 27.3 name would
+claim an override nobody gave. macOS 27.3 also keeps a pane called Accessibility, for
 assistive apps only, so the old name there is a wrong address, not an old one.
 
 ### the-chrome-is-not-the-guarantee

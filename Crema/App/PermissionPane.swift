@@ -57,7 +57,17 @@ struct PermissionSteps: View {
     var tileWidth: CGFloat = 120
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
+            // Where the tiles happen, for whoever closed System Settings or landed
+            // on another pane.
+            Text(String(
+                localized: "permission.steps.where",
+                defaultValue: "Privacy & Security › \(PermissionPane.current.name)"
+            ))
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) {
                 PermissionStepTile(width: tileWidth, caption: String(
                     localized: "permission.steps.add",

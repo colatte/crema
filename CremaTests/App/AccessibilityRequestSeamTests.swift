@@ -3,9 +3,9 @@ import Testing
 
 /// The onboarding's one job, in the right order.
 ///
-/// The system prompt is what REGISTERS the app in the Accessibility list; the
-/// deep link only takes the user to the pane. Ask first and they find Crema
-/// waiting there with a switch. Skip the ask — a mutation deleting it leaves
+/// The request is what makes macOS OFFER the app in the pane, as a switch up to
+/// 27.2 and under the + button from 27.3; the deep link only takes the user there.
+/// Ask first and they find Crema waiting. Skip the ask — a mutation deleting it leaves
 /// every other test green — and they land on a list the app is not in, with nothing
 /// to turn on and no hint why, which is a dead end the app itself created.
 @MainActor
