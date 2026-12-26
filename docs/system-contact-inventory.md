@@ -54,6 +54,7 @@
 | One `NSPanel` per surface per display | `WindowManager`, `NSPanelPresentationPanel` | Rebuilt when the display's geometry, style or HUD placement changes (W4). |
 | `NSEvent` monitors for hover and clicks | `SurfaceHoverMonitor`, `NSPanelPresentationPanel` | Armed only while a surface is visible on that display (W2). |
 | The desktop picture (`NSWorkspace.desktopImageURL`) | `WorkspaceDesktopPictureSource` | Nil is an answer: the Settings tiles draw their own desk. |
+| The default browser (`NSWorkspace.urlForApplication(toOpen:)`) | `WorkspaceDefaultBrowserSource` | Nil is an answer: the browser filter goes by its bundle-ID list alone. |
 | Low Power Mode (`isLowPowerModeEnabled` + `NSProcessInfoPowerStateDidChange`) | `ProcessInfoLowPowerModeSource` | Seeded synchronously at init; each edge triggers a re-read, never a flip. |
 
 ## The neighbour app

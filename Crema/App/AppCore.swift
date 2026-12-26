@@ -223,6 +223,7 @@ final class AppCore {
             keyboardBrightnessController: graph.keyboardBrightnessController,
             externalScreenBrightnessController: graph.externalScreenBrightnessController,
             volumeReading: graph.volumeSampler,
+            defaultBrowserSource: WorkspaceDefaultBrowserSource(),
             ignoresBrowserMedia: !preferences.includesBrowserMedia,
             reactiveNowPlaying: preferences.reactiveNowPlaying
         )

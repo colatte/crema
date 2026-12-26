@@ -17,7 +17,10 @@ import Foundation
 /// compensated; the second-based keys remain as fallback.
 ///
 /// The source runs the adapter with `--no-diff`, so every line is a full
-/// snapshot and this translation stays stateless (no diff-merge to maintain).
+/// snapshot and there is no diff-merge to maintain. The cover comes whole on
+/// each of them too, so the caller lends the one piece of state there is: the
+/// last cover decoded (`AdapterCoverMemo`), which changes the cost of a line
+/// and never its result.
 enum AdapterPayloadTranslation {
     /// The snapshot plus the one mechanism value the source needs but the views
     /// never do: the playback rate. It stays out of the domain deliberately —
@@ -30,7 +33,7 @@ enum AdapterPayloadTranslation {
         let rate: Double
     }
 
-    static func snapshot(fromLine line: String, at now: Date) -> Snapshot? {
+    static func snapshot(fromLine line: String, at now: Date, cover: inout AdapterCoverMemo) -> Snapshot? {
         guard let data = line.data(using: .utf8),
               let envelope = try? JSONDecoder().decode(Envelope.self, from: data),
               envelope.type == "data",
@@ -39,20 +42,25 @@ enum AdapterPayloadTranslation {
             return nil
         }
         return Snapshot(
-            nowPlaying: nowPlaying(from: payload, title: title, at: now),
+            nowPlaying: nowPlaying(
+                from: payload, title: title, artworkData: cover.bytes(for: payload.artworkData), at: now
+            ),
             rate: payload.playbackRate ?? 1
         )
     }
 
     static func nowPlaying(fromLine line: String, at now: Date) -> NowPlaying? {
-        snapshot(fromLine: line, at: now)?.nowPlaying
+        var cover = AdapterCoverMemo()
+        return snapshot(fromLine: line, at: now, cover: &cover)?.nowPlaying
     }
 
-    private static func nowPlaying(from payload: Payload, title: String, at now: Date) -> NowPlaying {
+    private static func nowPlaying(
+        from payload: Payload, title: String, artworkData: [UInt8]?, at now: Date
+    ) -> NowPlaying {
         NowPlaying(
             title: title,
             artist: payload.artist.flatMap { $0.isEmpty ? nil : $0 },
-            artworkData: payload.artworkData.flatMap { Data(base64Encoded: $0).map(Array.init) },
+            artworkData: artworkData,
             isPlaying: payload.playing ?? false,
             position: position(of: payload, at: now),
             duration: payload.durationSeconds,
