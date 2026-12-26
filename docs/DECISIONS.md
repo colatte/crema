@@ -2327,7 +2327,7 @@ profile — never an SDK.
 ### the-feed-signs-itself
 Two Sparkle plist keys default off, and both defaults are the wrong end of a trade
 this app is on the paying side of. Without `SUVerifyUpdateBeforeExtraction`, and
-with Crema shipping a DMG — measured in Sparkle 2.9.4's own sources,
+with Crema shipping a DMG — measured in Sparkle 2.11.1's own sources,
 `SUDiskImageUnarchiver` returns NO from `mustValidateBeforeExtraction` — the
 downloaded image is handed to hdiutil BEFORE its EdDSA signature is checked:
 mounting bytes nobody has vouched for, on the one path where the app runs code it
@@ -2335,7 +2335,7 @@ did not build. Without `SURequireSignedFeed` the appcast itself is
 unauthenticated: an attacker who
 controls the served feed still cannot forge a download (the enclosure signature holds)
 but can lie about which version is newest and freeze clients where they are; a
-downgrade Sparkle refuses on its own (2.9.4's installer rejects an older version).
+downgrade Sparkle refuses on its own (2.11.1's installer rejects an older version).
 Signing closes the lie, not a replay: a feed signed in its day can be served again
 later and freezes clients at that version (docs/KNOWN-GAPS.md).
 Decision: both are YES, and they travel together because Sparkle enforces it —

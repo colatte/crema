@@ -377,7 +377,7 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     # ID path; RUNTIME_FLAG is empty on the self-signed one), signed inside-out
     # BEFORE the framework bundle re-seals over them — otherwise Developer ID notarization rejects
     # the foreign/ad-hoc nested code and even --verify --strict trusts a stale seal. Paths below
-    # pin Sparkle 2.9.4's layout (Versions/Current -> B); if Sparkle is upgraded, re-list them
+    # pin Sparkle 2.11.1's layout (Versions/Current -> B); if Sparkle is upgraded, re-list them
     # from the built framework. Via Versions/Current so a version-letter bump doesn't matter.
     SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
     if [[ -d "$SPARKLE_FW" ]]; then

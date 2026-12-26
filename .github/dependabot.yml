@@ -1,7 +1,7 @@
 version: 2
 
 # Every version this repository depends on is pinned on purpose — the actions
-# below, the Sparkle package the project file carries (exact 2.9.4), and by hand
+# below, the Sparkle package the project file carries (exact 2.11.1), and by hand
 # the SwiftLint/SwiftFormat/Xcode versions in ci.yml — because a floating
 # toolchain turns an unrelated PR red with nothing in its diff to explain it. The
 # cost of pinning is that a pin nobody watches rots quietly: v4 of an action

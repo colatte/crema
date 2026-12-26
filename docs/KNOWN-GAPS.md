@@ -77,7 +77,7 @@ The Accessibility and Automation panes are opened with `x-apple.systempreference
 
 ## A signed feed can be served again later
 
-The appcast's signature proves who wrote a feed, not when: the feed signed for 1.5.0 is still validly signed today. Whoever can publish `docs/appcast.xml` (a merge to `main`, GitHub Pages) can serve an older signed feed and freeze clients at that version, telling them nothing newer exists. It cannot cause a downgrade: Sparkle 2.9.4 offers only a newer version, and its installer rejects an older one. It stays because Sparkle checks no freshness on a feed, and the only publishers are the maintainer and GitHub. The palliative is the protection on `main` (docs/GITHUB.md), and a frozen client still runs a signed build. Reopening gate: Sparkle gaining a freshness check, or a second party gaining write access to `main`.
+The appcast's signature proves who wrote a feed, not when: the feed signed for 1.5.0 is still validly signed today. Whoever can publish `docs/appcast.xml` (a merge to `main`, GitHub Pages) can serve an older signed feed and freeze clients at that version, telling them nothing newer exists. It cannot cause a downgrade: Sparkle 2.11.1 offers only a newer version, and its installer rejects an older one. It stays because Sparkle checks no freshness on a feed, and the only publishers are the maintainer and GitHub. The palliative is the protection on `main` (docs/GITHUB.md), and a frozen client still runs a signed build. Reopening gate: Sparkle gaining a freshness check, or a second party gaining write access to `main`.
 
 ## BetterDisplay's channel carries no sender identity
 

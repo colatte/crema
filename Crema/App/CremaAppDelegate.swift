@@ -10,7 +10,7 @@ import AppKit
 /// asks this delegate first (Apple, NSApplication.terminate(_:)); and the quit
 /// Apple event, which a non-document app answers by asking it too (Apple, "How
 /// Cocoa Applications Handle Apple Events") — the event Sparkle sends before it
-/// installs an update (Sparkle 2.9.4, `SPUUserDriver.h`). A crash or a force quit
+/// installs an update (Sparkle 2.11.1, `SPUUserDriver.h`). A crash or a force quit
 /// reaches neither, which is why what is owed is persisted.
 @MainActor
 final class CremaAppDelegate: NSObject, NSApplicationDelegate {
