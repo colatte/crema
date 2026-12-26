@@ -199,7 +199,7 @@ print("  Dictionary trap this round removed was a live crash, not a net.")
 
 header(4, "event-tap chain (decides: can the menu accuse a neighbour unfairly?)")
 print("  NOTE: reading this list resets every tap's min/max latency counters,")
-print("  system-wide. That is why the app reads it only when the menu opens.")
+print("  system-wide. That is why the app reads it only while the menu is built, through a 1 s cache.")
 
 var tapCount: UInt32 = 0
 if CGGetEventTapList(0, nil, &tapCount) == .success, tapCount > 0 {

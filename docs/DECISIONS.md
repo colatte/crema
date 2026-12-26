@@ -10,6 +10,23 @@
 > `(docs/DECISIONS.md: <anchor>)`, but always carry the lesson themselves; the
 > anchor is a pointer for depth, never the only copy of the knowledge.
 
+## Index by subject
+
+For finding the entry that governs what you are about to change. A new entry is
+listed here in the same diff.
+
+- **Bug classes:** [J1-tap-zumbi](#j1-tap-zumbi), [J2-display-id-stale](#j2-display-id-stale), [J3-deadline-cooperativo](#j3-deadline-cooperativo), [J4-paridade-presumida](#j4-paridade-presumida), [J5-raio-global](#j5-raio-global), [J6-latch-do-edge](#j6-latch-do-edge), [J7-estado-do-outro-lado](#j7-estado-do-outro-lado), [J8-a-guard-that-cannot-read](#j8-a-guard-that-cannot-read).
+- **Media keys and the event tap:** [preventive-reinstall](#preventive-reinstall), [tap-mutation-on-its-own-thread](#tap-mutation-on-its-own-thread), [media-key-chain-contention](#media-key-chain-contention), [brightness-key-follows-the-pointer](#brightness-key-follows-the-pointer), [absent-capability-hands-the-key-back](#absent-capability-hands-the-key-back), [observer-model-rejected](#observer-model-rejected).
+- **Native OSD suppression and the lock:** [per-domain-suspension](#per-domain-suspension), [pref-sacred](#pref-sacred), [write-health-axis](#write-health-axis), [settle-rereads](#settle-rereads), [unreadable-session-is-unsafe](#unreadable-session-is-unsafe), [the-lock-screen-was-built-and-taken-out](#the-lock-screen-was-built-and-taken-out).
+- **Now playing:** [promotion-quiet-boundary](#promotion-quiet-boundary), [ghost-discard](#ghost-discard), [adapter-stale-nowplaying-latch](#adapter-stale-nowplaying-latch), [automation-is-fallback-only](#automation-is-fallback-only), [scrub-grace](#scrub-grace), [sample-dont-integrate](#sample-dont-integrate).
+- **Brightness, BetterDisplay and audio output:** [key-origin-brightness-gate](#key-origin-brightness-gate), [betterdisplay-osd-source](#betterdisplay-osd-source), [the-neighbour-indicator-is-borrowed](#the-neighbour-indicator-is-borrowed), [neighbour-features-are-not-identifiers](#neighbour-features-are-not-identifiers), [external-brightness-is-write-only](#external-brightness-is-write-only), [the-bar-never-outruns-the-screen](#the-bar-never-outruns-the-screen), [the-output-glyph-names-only-what-it-knows](#the-output-glyph-names-only-what-it-knows).
+- **Displays, panels and hover:** [hud-belongs-to-its-display](#hud-belongs-to-its-display), [hud-target-is-a-role](#hud-target-is-a-role), [hover-follows-the-eye](#hover-follows-the-eye), [the-slit-is-found-from-its-edges](#the-slit-is-found-from-its-edges), [a-panel-leaves-the-roster-before-it-closes](#a-panel-leaves-the-roster-before-it-closes), [one-screen-reading-per-edge](#one-screen-reading-per-edge).
+- **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled).
+- **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [login-item-intent](#login-item-intent).
+- **Concurrency and lifecycle:** [read-deadline-pool-rule](#read-deadline-pool-rule), [async-signature-is-not-a-suspension-point](#async-signature-is-not-a-suspension-point), [child-process-deadline](#child-process-deadline), [assumed-isolation-is-measured](#assumed-isolation-is-measured), [teardown-seam-that-cannot-be-honoured](#teardown-seam-that-cannot-be-honoured), [the-composition-root-draws-a-turn-later](#the-composition-root-draws-a-turn-later).
+- **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
+- **Retired with the lock-screen card:** [the-lock-screen-is-a-space](#the-lock-screen-is-a-space), [the-cover-comes-from-the-archive-not-the-store](#the-cover-comes-from-the-archive-not-the-store), [animated-artwork-is-withheld-not-missing](#animated-artwork-is-withheld-not-missing), [the-lock-surface-is-a-card](#the-lock-surface-is-a-card), [the-click-was-the-last-thing-holding-the-lookup-up](#the-click-was-the-last-thing-holding-the-lookup-up), [the-card-takes-the-material-it-was-refusing](#the-card-takes-the-material-it-was-refusing), [the-card-was-thin-because-it-was-small](#the-card-was-thin-because-it-was-small), [the-lock-card-is-light-and-lives-on-a-module](#the-lock-card-is-light-and-lives-on-a-module).
+
 ## Jurisprudence — bug classes we ruled on
 
 ### J1-tap-zumbi
@@ -299,9 +316,20 @@ killed, never awaited.
 The now-playing chain fails over adapter→JXA on outage, and a one-way failover
 makes JXA a sticky terminal state for the whole session even after the adapter
 recovers. Decision: while a lower-priority source is active, a periodic
-read-only probe (30 s) re-checks the higher-priority candidate and preempts it —
+probe (30 s) re-checks the higher-priority candidate and preempts it —
 promoting at the next quiet boundary (a silent source is forced to a boundary so
 the swap never strands a live snapshot).
+
+**The adapter's probe is not read-only, so its failures space it out.** When
+MediaRemote reports nothing, the adapter's `test` publishes a fake track that
+briefly appears as the Mac's now-playing app (upstream README v0.7.6, `test`). An
+adapter macOS blocks reads nothing even while music plays, so at the chain's own
+cadence it would put that track over the user's music every 30 s, for good.
+`SpacedAvailabilityProbe` stands between the chain and that probe: each
+consecutive no doubles the wait before it may run again, from 2 s up to 300 s, and
+a yes clears it. The price is recovery: after a long outage the adapter is noticed
+up to 300 s late, while JXA goes on serving. A short one costs what it did. The JXA
+probe is not spaced, so an Automation grant is still picked up at the retry.
 
 **An answer that outlives its own forwarding arms nothing.** The
 promotion probe asks about availability through a call that can take its time — in

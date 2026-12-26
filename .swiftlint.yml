@@ -123,10 +123,9 @@ large_tuple:
 cyclomatic_complexity:
   warning: 15 # the Coordinator/suppressor state machines are inherently branchy
 
-# Ceilings sized for this app's larger files. Coordinator.swift sits well past
-# the 500 file_length warning and opts out inline via
-# `// swiftlint:disable file_length`; WindowManagerTests opts out the same way (~500, grown by pinning fences).
-# The Coordinator CLASS also opts out of type_body_length inline (scrub-grace round):
+# Ceilings sized for this app's larger files. A file past them opts out inline with
+# `// swiftlint:disable file_length` and its reason above it; the list is that grep,
+# not a copy kept here. The Coordinator CLASS also opts out of type_body_length:
 # priority and timers live only there by design, so its body grows with every
 # presentation feature while pure decisions keep being extracted alongside.
 file_length:
