@@ -61,12 +61,10 @@ sequence is docs/RELEASE-GUIDE.md §5.4.
 - **Dependabot** — `.github/dependabot.yml`: `github-actions` weekly (the
   `uses:` pins) and `swift` weekly (the Sparkle pin the project file carries),
   both targeting **`dev`** — a bot cannot land on `main` between releases, and
-  the default target is the default branch. The `swift` entry is a declared bet:
-  the manifest lives inside the Xcode project, which Dependabot learned to read
-  behind a feature flag (dependabot-core #14332, merged 2026-03-05) the
-  documentation does not yet mention; the first pull request it opens — or the
-  first "no manifest found" on Insights → Dependency graph → Dependabot —
-  decides whether the entry stays.
+  the default target is the default branch. The `swift` entry reads a manifest
+  that lives inside the Xcode project (dependabot-core #14332), and it works: it
+  is what opens the Sparkle pull requests. They change the pin alone; what a
+  Sparkle bump still owes is in docs/RELEASE-GUIDE.md.
 - **Pages** — environment `github-pages`, built from `/docs` on `main` by the
   push itself. There is no deploy workflow; there is nothing to deploy.
 - **No secrets, no variables.** The signing identity and the EdDSA key live on

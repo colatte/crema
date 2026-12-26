@@ -33,8 +33,9 @@ final class ChainedNowPlayingSource: NowPlayingSource, StoppableSource, @uncheck
     private let clock: any SleepClock
     private let retryInterval: Double
     /// How often to re-probe the preferred candidate while a lower-priority
-    /// source is active. Re-promotion is not urgent, so this is coarse — the cost
-    /// (a probe spawn with the child-process timeout) stays trivial.
+    /// source is active. Re-promotion is not urgent, so this is coarse. It is the
+    /// floor: the adapter's own answer runs less often the longer it keeps failing
+    /// (`SpacedAvailabilityProbe`), because its probe is not free for other apps.
     private let promotionProbeInterval: Double
     /// Reports whether a source is currently active (false = feature off), so
     /// the menu can signal the degraded state.

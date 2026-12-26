@@ -1,8 +1,7 @@
 # Crema
 
-Minimalist macOS utility: now playing by the notch (a floating card on displays
-without one) and its own volume, screen-brightness and keyboard-brightness HUDs
-in place of the native ones, in a style chosen for all displays or per display.
+Minimalist macOS utility: now playing by the notch (a card on displays without
+one) and its own volume and brightness HUDs, in a style for all displays or each.
 
 Contract for how code is written here. A convention decided with the user
 enters as one line with its why. 150 lines at most; a section with no real
@@ -41,7 +40,7 @@ Crema/
   Sources/        # the system edge: PROTOCOLS at the root, subfolder per tech
   Coordinator/    # the one @Observable of presentation state; timers ONLY here
   Windows/        # one fixed-size NSPanel per surface; frames by hand
-  Styles/         # skins: one View + one frame rule each; never touch the core
+  Styles/         # skins: `SurfaceStyleBody` + a frame rule; never touch the core
   App/            # composition root, menu, Settings, Preferences, policies
 CremaTests/       # mirrors the app; Mocks/ implements the sources' protocols
 ThirdParty/       # vendored mediaremote-adapter; outside lint, not ours
@@ -69,7 +68,6 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
   and stops (docs/DECISIONS.md: media-key-chain-contention).
 - Never keep OSD suppression engaged with the screen locked; nothing is drawn
   over it (docs/DECISIONS.md: the-lock-screen-was-built-and-taken-out).
-- Never couple a skin to the core; it conforms to `SurfaceStyleBody` and draws.
 - Never size or move a window from SwiftUI; the NSPanel is fixed and only the
   content animates (docs/DECISIONS.md: hover-follows-the-eye).
 - Never trust the chrome for a write guarantee; the pure rule refuses
@@ -140,10 +138,12 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - G10 — The browser filter runs after translation; browsers known by prefix.
 - G11 — An older signed feed can be served again and freeze clients there.
 - G12 — No sender identity on BetterDisplay's channel: readings can be forged.
-- G13 — The vendored adapter's binaries carry no upstream commit or digest.
+- G13 — The vendored adapter's binaries were never compared with a rebuild.
 - G14 — Whoever can write Crema.app swaps the adapter or a library in it.
 - G16 — Two hover hypotheses and two motion constants await a hardware probe.
 - G17 — Private brightness casts check presence, not signature; probe 2 checks.
+- G18 — Now playing needs `/usr/bin/perl`, which Apple says will leave macOS.
+- G19 — A MediaRemote subscription dying quietly freezes the track; PLAN T13.1.
 
 ## Open decisions
 

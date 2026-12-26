@@ -3,9 +3,13 @@ import Foundation
 /// Availability probe for the adapter, via its `test` command (exit 0 = the
 /// adapter can use MediaRemote).
 ///
-/// The `test` command creates a temporary fake now-playing track to probe the
-/// entitlement, so it must be used only here, for availability — never in the
-/// normal stream flow, where it would inject a bogus track.
+/// `test` reads MediaRemote first and stops there when something comes back. When
+/// nothing does, it starts a helper that publishes a fake playing track, and reads
+/// again; the track "will briefly appear as the now playing application" (upstream
+/// README v0.7.6, `test`). So it is used only here, for availability, never in the
+/// normal stream flow, and the chain asks through `SpacedAvailabilityProbe`: a
+/// blocked adapter reads nothing even while music plays, and would publish the
+/// fake track on every ask.
 struct MediaRemoteAdapterProbe {
     let paths: MediaRemoteAdapterPaths
     /// A generous ceiling: cold-start off disk is legitimately slow, so this
