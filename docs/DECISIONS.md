@@ -21,7 +21,7 @@ listed here in the same diff.
 - **Now playing:** [promotion-quiet-boundary](#promotion-quiet-boundary), [ghost-discard](#ghost-discard), [adapter-stale-nowplaying-latch](#adapter-stale-nowplaying-latch), [automation-is-fallback-only](#automation-is-fallback-only), [scrub-grace](#scrub-grace), [sample-dont-integrate](#sample-dont-integrate).
 - **Brightness, BetterDisplay and audio output:** [key-origin-brightness-gate](#key-origin-brightness-gate), [betterdisplay-osd-source](#betterdisplay-osd-source), [the-neighbour-indicator-is-borrowed](#the-neighbour-indicator-is-borrowed), [neighbour-features-are-not-identifiers](#neighbour-features-are-not-identifiers), [external-brightness-is-write-only](#external-brightness-is-write-only), [the-bar-never-outruns-the-screen](#the-bar-never-outruns-the-screen), [the-output-glyph-names-only-what-it-knows](#the-output-glyph-names-only-what-it-knows).
 - **Displays, panels and hover:** [hud-belongs-to-its-display](#hud-belongs-to-its-display), [hud-target-is-a-role](#hud-target-is-a-role), [hover-follows-the-eye](#hover-follows-the-eye), [the-slit-is-found-from-its-edges](#the-slit-is-found-from-its-edges), [a-panel-leaves-the-roster-before-it-closes](#a-panel-leaves-the-roster-before-it-closes), [one-screen-reading-per-edge](#one-screen-reading-per-edge).
-- **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled), [the-notch-pours-out-of-the-slit](#the-notch-pours-out-of-the-slit).
+- **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [classic-is-matte](#classic-is-matte), [classic-bars-sit-on-the-cover](#classic-bars-sit-on-the-cover), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled), [the-notch-pours-out-of-the-slit](#the-notch-pours-out-of-the-slit).
 - **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [the-grant-asks-for-one-app](#the-grant-asks-for-one-app), [login-item-intent](#login-item-intent).
 - **Concurrency and lifecycle:** [read-deadline-pool-rule](#read-deadline-pool-rule), [async-signature-is-not-a-suspension-point](#async-signature-is-not-a-suspension-point), [child-process-deadline](#child-process-deadline), [assumed-isolation-is-measured](#assumed-isolation-is-measured), [teardown-seam-that-cannot-be-honoured](#teardown-seam-that-cannot-be-honoured), [the-composition-root-draws-a-turn-later](#the-composition-root-draws-a-turn-later).
 - **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-update-crosses-a-certificate](#the-update-crosses-a-certificate), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
@@ -553,12 +553,12 @@ and an appearance scoped per branch would flip the palette mid HUD↔now-playing
 morph — one appearance per surface, always. Consequence: the artwork accent
 needs a single brightness band (there is no light band). The Card's surface on
 macOS 26 and later is the one exception to the DARK body, not to the palette:
-its indicator's glass turns pale over a pale page while the ink stays white
+its glass turns a mid grey over a pale page while the ink stays white
 (the-card-is-glass).
 
 The material alone does not hold that commitment over a bright desktop: it takes
 on what is behind it, and over a white page it turns light grey, leaving the
-white ink under the 3:1 a UI element needs. So Card and Classic lay a black film
+white ink under the 3:1 a UI element needs. So the Card before macOS 26 lays a black film
 over the material (`SurfaceChrome.scrimOpacity`), set so that worst case keeps
 the ink at 4.5:1 or better; over a dark desktop the material is already near
 black and the film changes almost nothing. Liquid Glass was measured as the
@@ -566,11 +566,9 @@ alternative on macOS 27 and does not replace it: in a never-key panel it draws n
 specular edge and is as light as the material over white, and with semantic ink
 it follows the system appearance rather than the backdrop, faint over white and
 black alike. The numbers live in scripts/probes/hud-surface-contrast.swift, which
-a retune re-runs. The film path stays for Classic and for the Card before macOS
+a retune re-runs. The film path stays for the Card before macOS
 26; the Card on 26 and later took the glass by the author's choice, with the
 rim drawn by hand and white ink kept, measured in the-card-is-glass.
-Reopening gate for Classic: never-key glass drawing its edge, or semantic ink
-reaching 4.5:1 over both a white and a black backdrop on that probe.
 
 ### the-card-is-glass
 Beside the system's own volume OSD on macOS 27, the Card read as a different
@@ -593,21 +591,24 @@ author accepts the system's trade where the system makes it.
   drawn by hand to the system's measurements.
 - The body is `.clear`: #d8 over white and #21 over black against the system's
   #d1–#d9 and #1a–#21, where `.regular` reads #c1, a grey slab over a pale page.
-- The indicator's glass is bare: white ink over a pale page at 1.42:1
-  (`SurfaceChrome.glassBareInkRatioOverWhitePage`), as the system's reads about
-  1.5:1, recorded as an exception to the minimum and held to nothing. A glyph
-  and a bar read by their shape.
-- Text is not read by its shape. Bare, the player's title read about 1.7:1 over
-  a white page and its artist less, so the player's glass is always dimmed by a
-  black layer of 0.55 (`SurfaceChrome.glassDimming`): 4.94:1 over white, 19.6:1
-  over black, inside the band every ink test holds against. Over a pale page the
-  player is smoked glass, still blurring the page, not the system's pale body.
-  Under Increase Contrast the indicator takes the same layer, the minimum the
-  HIG asks that setting to deliver. A layer, not the glass's tint, which darkens
-  `.clear` but lightens `.regular`. The player's rim is the indicator's at 0.6
-  (`glassPlayerRimScale`), the author's taste against the outline the full rim
-  draws round a body darker than the system's. Turning the text dark over a
-  pale page, as
+- The indicator and the player share one glass: one veil, a black layer of 0.5
+  (`SurfaceChrome.glassVeil`), and one rim. Bare for the indicator and 0.55 for
+  the player, the Card read as two objects over a pale page, a pale one and a
+  smoked one. The cost: the indicator is darker there than the system's own.
+- The veil alone leaves white ink at 4.28:1 over a white page, so text and small
+  glyphs carry a soft dark shade of their own (`shadedOnGlass`): the title reads
+  5.24:1, the artist 4.78:1 and the times 4.64:1 against the ground between their
+  letters (scripts/probes/hud-surface-contrast.swift, mode `text`). Paths not taken, each drawn on real
+  glass over white, black and a coloured page: a feathered plate under the
+  content reads as a stain, and bare glass with the shade alone loses the artist
+  and the times over white.
+- On the glass the title is full white and the artist and the times nearly so
+  (`titleInk`, `supportingInk`): `.primary` and `.secondary` let a mid-grey body
+  through. Size and weight carry the hierarchy there.
+- Under Increase Contrast the veil is 0.55: 4.94:1 over white, 19.6:1 over black,
+  inside the band every ink test holds against, the minimum the HIG asks that
+  setting to deliver. A layer, not the glass's tint, which darkens
+  `.clear` but lightens `.regular`. Turning the text dark over a pale page, as
   Apple's own glass does, needs the backdrop's luminance, which a never-key
   panel's glass does not adapt to and reading the screen would need Screen
   Recording for.
@@ -630,8 +631,8 @@ author accepts the system's trade where the system makes it.
 - No shadow: the system's OSD casts none over a white page (the page reads 254
   to 255 right under its edge). One cast by what is drawn ran darker under the
   fill and the cover than under bare glass.
-Classic keeps the film path by identity: it is the pre-Tahoe bezel, dark and
-translucent. Systems before macOS 26 have no glass and keep it too. The Settings
+Classic takes no glass, by identity (classic-is-matte). Systems before macOS 26
+have none and keep the film path. The Settings
 tiles draw every floating surface dark, the film path's look: a tile is a
 pictogram of where and what shape, and glass at that size reads as a milky blot
 with a bright ring beside two dark shapes.
@@ -654,10 +655,10 @@ the floating surface guarantees white ink and nothing darker
 Contrast resolves the accent against that lightest surface, which leaves it
 near white, and pushes the filled bar's fill and remainder apart — the higher
 contrast scheme the HIG asks that setting to provide where the default does not.
-The Card indicator's bare glass is the recorded exception (the-card-is-glass):
-white ink over a pale page below the minimum, as the system's own OSD draws it,
-and lifted to the minimum under Increase Contrast. The player's glass is always
-dimmed to the minimum: text gets no exception.
+On the Card's glass the title, the artist and the times are shaded to the minimum
+(the-card-is-glass); the
+indicator's glyph and bar, which are graphics, sit above 3:1 there and reach 4.5:1
+under Increase Contrast.
 
 ### scrub-grace
 A scrubber whose drag does not own the gesture fights its own stream: every
@@ -2618,7 +2619,7 @@ the greying out is only what keeps X out of reach. Which of the two a given
 framework is giving you is a question a probe answers and a doc does not.
 
 ### surface-border-2026
-ONE uniform white hairline on the floating surfaces (Card and Classic) is a single
+ONE uniform white hairline on a floating surface is a single
 stroke asked to do two jobs and doing neither. Over a bright desktop it
 disappears, which is exactly where a translucent surface most needs an edge. And
 a uniform bright line lies about the light: it claims a highlight arriving
@@ -2634,7 +2635,7 @@ in place it adds nothing to a dark surface, and around the filled HUD's light
 sweep it reads as a drawn outline over a white page. The anchor carries a year
 because the specular's shape is the one the 2026 platform redesign settled on —
 provenance, recorded so nobody re-derives it, never the authority. This is the
-edge of Classic and of the Card before macOS 26; the Card's glass carries its own
+edge of the Card before macOS 26; Classic has none (classic-is-matte), and the Card's glass carries its own
 rim, read off the system's OSD (the-card-is-glass).
 
 Three mechanics are load bearing.
@@ -2673,6 +2674,26 @@ take one that does, it is re-examined rather than kept beside it — Liquid Glas
 the standing candidate and the standing blocker (`hud-fixed-dark-palette` carries
 the macOS 27 measurement). The other gate is the Notch: if that skin ever floats
 instead of camouflaging, it takes the specular with it.
+
+### classic-is-matte
+Classic recalls the bezel macOS drew before Tahoe: a flat grey block with a big
+soft glyph and sixteen squares. Under the film path it shared with the Card, black
+film and a lit top edge, it read as one more piece of glass, nearly the player's
+twin. Decision: its own surface (`matteSurface`), the same vibrancy material under a
+dense grey film, with no light on the edge. The desktop is a trace in it, so it
+looks much the same over any page, and white ink holds the minimum on the film's
+arithmetic alone. Its Settings tile strokes no edge either (`surfaceEdgeIsLit`).
+The film's grey and density are taste, against a description of the old bezel and
+not a capture of it; a side by side with a Mac on macOS 15 would settle them.
+
+### classic-bars-sit-on-the-cover
+In Classic's compact block the playing bars under the artist read as a third line
+belonging to nothing, and their height came out of the cover. Decision: they sit on
+the cover's corner, in a dark capsule, and only while the music plays; paused, the
+cover is bare. The cover takes the height, 96 pt, and the open block
+keeps that size, so the cover holds still in size as the block opens. The bars are white here and not the
+cover's tone, which would disappear on the cover it came from. Without them at all,
+playing and paused would look the same in the compact block.
 
 ### inner-corners-are-concentric
 Apple publishes no OSD dimensions; it publishes shape rules. WWDC25 session 356

@@ -28,6 +28,7 @@ struct ScrubberRow: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.surfaceIsGlass) private var onGlass
     @State private var draft: Double?
     @State private var isEditing = false
     @State private var isHovered = false
@@ -62,13 +63,15 @@ struct ScrubberRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(Self.timeLabel(draft ?? position, showsHours: showsHours))
+                .shadedOnGlass()
             track
             if showsDuration, let duration {
                 Text(Self.timeLabel(duration, showsHours: showsHours))
+                    .shadedOnGlass()
             }
         }
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(AnyShapeStyle.supportingInk(onGlass: onGlass))
         .monospacedDigit()
     }
 

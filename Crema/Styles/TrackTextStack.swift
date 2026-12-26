@@ -21,6 +21,7 @@ struct TrackTextStack: View {
     /// what the preference asks for, and scattering the check would leave three
     /// skins honouring it and one forgetting.
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.surfaceIsGlass) private var onGlass
 
     /// The two lines' scrolling, kept here so they share one rhythm: one start,
     /// reset when the track or what moves changes, and the longer line's travel
@@ -39,6 +40,7 @@ struct TrackTextStack: View {
                 content: {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AnyShapeStyle.titleInk(onGlass: onGlass))
                 }
             )
             if let artist {
@@ -53,12 +55,14 @@ struct TrackTextStack: View {
                             // vibrancy blend behind it, which is the thing making the
                             // ink sit in the material rather than on top of it. Under
                             // Increase Contrast it promotes instead of being tinted,
-                            // for the same reason.
-                            .foregroundStyle(contrast == .increased ? .primary : .secondary)
+                            // for the same reason. The Card's glass has no vibrancy
+                            // to keep, and its ink is above `.primary` already.
+                            .foregroundStyle(contrast == .increased && !onGlass ? AnyShapeStyle(.primary) : .supportingInk(onGlass: onGlass))
                     }
                 )
             }
         }
+        .shadedOnGlass()
         .onChange(of: title) { runStart = .now }
         .onChange(of: artist) { _, artist in
             // A line that leaves takes its travel with it; one that stays reports

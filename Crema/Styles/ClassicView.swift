@@ -59,14 +59,14 @@ struct ClassicView: View, SurfaceStyleBody {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Closest scope to the branches, and it governs the bounds the
-            // material/clip/stroke are sized off (vibrantSurface's
+            // material/clip/stroke are sized off (matteSurface's
             // `.background`/clip size to the node below them). Provenance-aware:
             // nil on an appearance snaps that geometry to the destination (no
             // material springing past the snapped outer frame — the ghost behind
             // the HUD), and between visible layouts it is the crossfade+morph; a
             // disappearance changes nothing under it (`drawnContent`).
             .animation(contentAnimation, value: layoutKind)
-            .vibrantSurface(in: RoundedRectangle(cornerRadius: ClassicMetrics.cornerRadius, style: .continuous))
+            .matteSurface(in: RoundedRectangle(cornerRadius: ClassicMetrics.cornerRadius, style: .continuous))
             .opacity(layoutKind == .empty ? 0 : 1)
             // Hidden, the surface still draws what it faded out with (`drawnContent`):
             // out of reach of VoiceOver, and its loops stopped.
@@ -76,14 +76,14 @@ struct ClassicView: View, SurfaceStyleBody {
             // is stated): opacity keeps its spring while the geometry snaps, so a
             // block born from hidden fades in at its final rect.
             .animation(fadeAnimation, value: layoutKind)
-            // Pinned dark ENCLOSING vibrantSurface — same contract and same
+            // Pinned dark ENCLOSING matteSurface — same contract and same
             // placement rationale as CardView (docs/DECISIONS.md:
             // hud-fixed-dark-palette).
             .environment(\.colorScheme, .dark)
     }
 
-    /// The decoded cover and the accent ride above the branches so their state
-    /// survives every branch swap.
+    /// The decoded cover rides above the branches so its state survives every
+    /// branch swap. No accent: nothing in this skin tints with it.
     @ViewBuilder private var content: some View {
         ZStack {
             switch drawnContent {
@@ -98,7 +98,6 @@ struct ClassicView: View, SurfaceStyleBody {
             }
         }
         .artworkImage(from: coverArtwork)
-        .artworkAccent(from: coverArtwork)
     }
 
     private var surfaceSize: CGSize? {
@@ -138,10 +137,10 @@ struct ClassicView: View, SurfaceStyleBody {
                 side: ClassicMetrics.compactArtworkSide,
                 cornerRadius: ClassicMetrics.compactArtworkRadius
             )
-            TrackTextStack(title: track.title, artist: track.artist, alignment: .center)
             // Compact only: here it is the sole "playing" signal. Expanded
             // already says it twice (scrubber motion + pause glyph).
-            WaveformGlyph(animating: track.isPlaying)
+            .overlay(alignment: .bottomTrailing) { CoverPlayingBadge(isPlaying: track.isPlaying) }
+            TrackTextStack(title: track.title, artist: track.artist, alignment: .center)
         }
         .padding(ClassicMetrics.contentPadding)
     }

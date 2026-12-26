@@ -71,6 +71,7 @@ struct TransportControls: View {
             )
         }
         .frame(height: buttonSide)
+        .shadedOnGlass()
     }
 
     /// Skips render a step smaller than play/pause (the native hierarchy:

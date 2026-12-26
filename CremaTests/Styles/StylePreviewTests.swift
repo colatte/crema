@@ -80,6 +80,12 @@ struct StylePreviewTests {
         #expect(!StylePreview.shapes(for: .classic).surfaceIsOpaque)
     }
 
+    @Test func onlyTheCardsEdgeIsLit() {
+        #expect(StylePreview.shapes(for: .card).surfaceEdgeIsLit)
+        #expect(!StylePreview.shapes(for: .notch).surfaceEdgeIsLit)
+        #expect(!StylePreview.shapes(for: .classic).surfaceEdgeIsLit)
+    }
+
     @Test func onlyTheSkinsThatReallyClearTheBarAreDrawnClearingIt() {
         // The one exaggeration in the picture, and it is licensed by an ordering
         // that is true: on the hardware this app was built for the card anchors

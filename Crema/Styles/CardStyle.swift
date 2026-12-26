@@ -159,7 +159,7 @@ enum CardMetrics {
     /// bar. The fill sweeps edge to edge under the card's own corners with no
     /// inner track; the level is the boundary between a light fill and the
     /// remainder. No radius here — the card's rounded-rect clip rounds the sweep.
-    /// On the glass the remainder is the glass itself, pale or dark with what is
+    /// On the glass the remainder is the glass itself, a mid grey or dark with what is
     /// behind it, wherever the bar is drawn on it (`surfaceIsGlass`, never the
     /// system alone: Settings' tiles draw it on a flat stand-in); on the film
     /// path, and on the glass under Increase Contrast, it is a dark remainder
@@ -188,7 +188,7 @@ enum CardMetrics {
     /// and the remainder at a low one, and no single ink reads on both (a 0.5
     /// grey comes out near 3:1 on each), so it is white under a difference blend —
     /// dark over the fill, and over the remainder the inverse of whatever the
-    /// surface shows there, which on the bare glass follows the page behind.
+    /// surface shows there, which on the glass follows the page behind.
     /// HUDFilledContrastTests holds this against the film path's lightest and
     /// darkest (docs/DECISIONS.md: ink-meets-the-minimum, the-card-is-glass).
     static func hudFilledGlyph(over backdrop: Double) -> Double {

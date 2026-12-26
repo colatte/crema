@@ -253,7 +253,7 @@ extension EnvironmentValues {
 extension View {
     /// Derives the accent from the artwork bytes and injects it for the one
     /// component that tints with it below (`WaveformGlyph`). Applied above
-    /// the crossfading branches (one instance per skin view), so the state
+    /// the crossfading branches (one instance per skin that tints: Notch and Card), so the state
     /// survives compact↔expanded and extraction truly runs once per cover —
     /// keyed on the bytes, which position ticks never change — and off the
     /// concurrency pools entirely (`blockingCall`, as `artworkImage(from:)`).

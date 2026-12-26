@@ -40,6 +40,9 @@ struct WaveformGlyph: View {
 
     let animating: Bool
     var config: Configuration = .standard
+    /// A fixed ink in place of the cover's tone, for bars drawn on the cover itself,
+    /// where its own colour would disappear.
+    var ink: Color?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Nil off the panels (previews, the Settings tiles): no mirror, no veto.
@@ -97,7 +100,9 @@ struct WaveformGlyph: View {
         // needs (`ArtworkAccent.Tone.displayComponents`). No usable tone ⇒ the
         // neutral secondary.
         .foregroundStyle(
-            accent.map { AnyShapeStyle($0.color(contrast: colorSchemeContrast)) } ?? AnyShapeStyle(.secondary)
+            ink.map { AnyShapeStyle($0) }
+                ?? accent.map { AnyShapeStyle($0.color(contrast: colorSchemeContrast)) }
+                ?? AnyShapeStyle(.secondary)
         )
     }
 

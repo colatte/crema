@@ -44,9 +44,9 @@ struct CapsuleTrack: View {
     /// Read off the system OSD's own track with scripts/probes/native-osd-edge.swift
     /// (macOS 27.0.1, 2026-10-22): #45 over a body near #1d on a dark page, #d1
     /// under a #d8 body on a pale one. A grey of 0.74 at a quarter opacity lands
-    /// on both: lighter than a dark body, a shade under a pale one. The player's
-    /// glass is dimmed (`SurfaceChrome.glassDimming`), a dark body on any page,
-    /// where the same grey reads lighter than the body as the system's does.
+    /// on both: lighter than a dark body, a shade under a pale one. Under
+    /// the Card's veil (`SurfaceChrome.glassVeil`) the body is darker on any page,
+    /// and the same grey reads lighter than it, as the system's does over a dark one.
     static let glassTrack = Color(white: 0.74).opacity(0.25)
     static let fillColor = Color.white
     /// As drawn on a horizontal bar; an upright bar draws it transposed, so its
