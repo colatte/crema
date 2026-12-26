@@ -21,7 +21,7 @@ listed here in the same diff.
 - **Now playing:** [promotion-quiet-boundary](#promotion-quiet-boundary), [ghost-discard](#ghost-discard), [adapter-stale-nowplaying-latch](#adapter-stale-nowplaying-latch), [automation-is-fallback-only](#automation-is-fallback-only), [scrub-grace](#scrub-grace), [sample-dont-integrate](#sample-dont-integrate).
 - **Brightness, BetterDisplay and audio output:** [key-origin-brightness-gate](#key-origin-brightness-gate), [betterdisplay-osd-source](#betterdisplay-osd-source), [the-neighbour-indicator-is-borrowed](#the-neighbour-indicator-is-borrowed), [neighbour-features-are-not-identifiers](#neighbour-features-are-not-identifiers), [external-brightness-is-write-only](#external-brightness-is-write-only), [the-bar-never-outruns-the-screen](#the-bar-never-outruns-the-screen), [the-output-glyph-names-only-what-it-knows](#the-output-glyph-names-only-what-it-knows).
 - **Displays, panels and hover:** [hud-belongs-to-its-display](#hud-belongs-to-its-display), [hud-target-is-a-role](#hud-target-is-a-role), [hover-follows-the-eye](#hover-follows-the-eye), [the-slit-is-found-from-its-edges](#the-slit-is-found-from-its-edges), [a-panel-leaves-the-roster-before-it-closes](#a-panel-leaves-the-roster-before-it-closes), [one-screen-reading-per-edge](#one-screen-reading-per-edge).
-- **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [classic-is-matte](#classic-is-matte), [classic-bars-sit-on-the-cover](#classic-bars-sit-on-the-cover), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled).
+- **Look and motion:** [hud-capsule-track](#hud-capsule-track), [card-hud-placement](#card-hud-placement), [hud-fixed-dark-palette](#hud-fixed-dark-palette), [the-card-is-glass](#the-card-is-glass), [ink-meets-the-minimum](#ink-meets-the-minimum), [shared-skin-skeleton](#shared-skin-skeleton), [surface-border-2026](#surface-border-2026), [classic-is-matte](#classic-is-matte), [classic-bars-sit-on-the-cover](#classic-bars-sit-on-the-cover), [inner-corners-are-concentric](#inner-corners-are-concentric), [tile-backdrop-is-the-real-desktop](#tile-backdrop-is-the-real-desktop), [a-long-title-scrolls-where-it-is-read](#a-long-title-scrolls-where-it-is-read), [perpetual-motion-is-sampled](#perpetual-motion-is-sampled), [the-notch-pours-out-of-the-slit](#the-notch-pours-out-of-the-slit).
 - **Settings, menu and the tour:** [global-style-default](#global-style-default), [rendered-style-gates-settings](#rendered-style-gates-settings), [selected-and-disabled-is-a-state](#selected-and-disabled-is-a-state), [the-chrome-is-not-the-guarantee](#the-chrome-is-not-the-guarantee), [menu-status-before-warnings](#menu-status-before-warnings), [menu-reads-mirrors](#menu-reads-mirrors), [brightness-key-target-in-the-menu](#brightness-key-target-in-the-menu), [the-tour-configures-instead-of-pointing](#the-tour-configures-instead-of-pointing), [the-grant-asks-for-one-app](#the-grant-asks-for-one-app), [login-item-intent](#login-item-intent).
 - **Concurrency and lifecycle:** [read-deadline-pool-rule](#read-deadline-pool-rule), [async-signature-is-not-a-suspension-point](#async-signature-is-not-a-suspension-point), [child-process-deadline](#child-process-deadline), [assumed-isolation-is-measured](#assumed-isolation-is-measured), [teardown-seam-that-cannot-be-honoured](#teardown-seam-that-cannot-be-honoured), [the-composition-root-draws-a-turn-later](#the-composition-root-draws-a-turn-later).
 - **Signing, updates and the repository:** [signed-without-hardened-runtime](#signed-without-hardened-runtime), [self-signed-runtime-without-library-validation](#self-signed-runtime-without-library-validation), [the-update-crosses-a-certificate](#the-update-crosses-a-certificate), [the-feed-signs-itself](#the-feed-signs-itself), [the-update-alert-nobody-sees](#the-update-alert-nobody-sees), [update-telemetry-not-yet](#update-telemetry-not-yet), [main-takes-docs-outside-a-release](#main-takes-docs-outside-a-release), [the-branch-rules-bind-the-admin-too](#the-branch-rules-bind-the-admin-too).
@@ -3182,3 +3182,31 @@ easeOut that Reduce Motion lands dry. The glyph also resolves its geometry as
 one group (`geometryGroup()`), so a surface's spring moves it as a block and the
 bars' frames stay the clock's: without it, a reappearance by a track change
 squashes three bars to 0.5 pt for a frame in 1 of 5 trials, and with it in 0.
+
+### the-notch-pours-out-of-the-slit
+An appearance on the notch comes out of the hardware: the black outline pours
+down from the slit under a spring with a small bounce, and a disappearance goes
+back up into it. A fade at the final rect, which the floating skins keep, reads
+on the notch as a panel turned on under the camera rather than the cutout
+stretching.
+- Only the outline travels (`NotchShape.depth`). The rect is the final one from
+  the first frame, so MG1's reason stands: the content is never laid out at a size
+  between two states, and clicks and hover follow the rect they always followed.
+- The width stays the slit's. Growing sideways, with the top corners flaring into
+  the menu bar, was seen in a fork and is the path not taken: it covers live menu
+  bar on both sides of the notch, which the frame rule refuses.
+- The depth is in points, never a share of the rect. As a share, a compact
+  appearance after an expanded one inherits the rect's own shrink and lands with
+  no bounce (recorded frame by frame on a demo copy, 2026-12-26).
+- A HUD comes down on the same spring made quicker (`emergeHUD`): it answers a
+  key, and nothing of it shows until the edge has cleared the camera.
+- Both crossings are springs, so a surface called back while it leaves turns
+  around at its own speed instead of restarting.
+- The content leaves faster than the edge rises, so no line of text is sliced.
+- The square band that covers the cutout's rounded corners ends where the
+  outline's own corners begin, or it shows as two steps while the edge crosses the
+  slit's height.
+- Reduce Motion keeps the fade.
+The bounce, the content's rise and its exit are taste, not measured. Invalidating
+signal: a line of text cut by the edge on hardware, or a flash at the cutout's
+corners as the outline crosses the slit.

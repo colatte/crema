@@ -16,7 +16,7 @@ enum SurfaceAnimation {
     /// Spring parameters. Open is livelier; close is critically damped — never
     /// overshoot on close, or the bounce against the static menu bar reads as
     /// instability.
-    private static let openResponse: Double = 0.42
+    static let openResponse: Double = 0.42
     static let openDamping: Double = 0.8
     // 0.35, set 2026-07-27 (9dd6629) from the release-latency budget: t90 279 →
     // 217 ms against the 0.45 it replaced, measured with the hover exit timing of
@@ -38,11 +38,41 @@ enum SurfaceAnimation {
     static let open: Animation = .spring(response: openResponse, dampingFraction: openDamping)
     static let close: Animation = .spring(response: closeResponse, dampingFraction: closeDamping)
 
+    /// The notch leaving the slit: livelier than `open`, because the surface comes
+    /// out of the hardware instead of growing on the screen, and its bounce hangs
+    /// below the menu bar, never against it. About 4.6% of the travel, 7 pt on the
+    /// expanded surface, inside `overshootHeadroom` and the notch's bottom hover band.
+    /// Taste, not measured.
+    static let emergeDamping: Double = 0.7
+    static let emerge: Animation = .spring(response: openResponse, dampingFraction: emergeDamping)
+    /// The same spring under a HUD, quicker: it answers a key, and nothing of it is
+    /// seen until the edge has cleared the camera. Taste, not measured.
+    static let emergeHUDResponse: Double = 0.28
+    static let emergeHUD: Animation = .spring(response: emergeHUDResponse, dampingFraction: emergeDamping)
+    static func emergence(isHUD: Bool) -> Animation { isHUD ? emergeHUD : emerge }
+    /// The content leaving ahead of the notch's outline, so the edge coming up
+    /// closes over black instead of slicing a line of text. Taste, not measured.
+    static let notchContentExit: Animation = .easeOut(duration: 0.08)
+
+    /// The notch's OUTLINE: it pours out of the slit and goes back into it, and
+    /// between visible layouts it is the surface's geometry like any other skin's.
+    /// Both crossings are springs, so a surface called back halfway turns around at
+    /// the speed it has. The way back is `close`: critically damped, and its slow
+    /// tail falls behind the camera. Nil under Reduce Motion, where the crossing is
+    /// the fade every skin has (docs/DECISIONS.md: the-notch-pours-out-of-the-slit).
+    static func notchOutline(fromEmpty: Bool, toEmpty: Bool, expanding: Bool, isHUD: Bool, reduceMotion: Bool) -> Animation? {
+        guard fromEmpty || toEmpty else {
+            return geometryAnimation(fromEmpty: false, toEmpty: false, expanding: expanding, reduceMotion: reduceMotion)
+        }
+        return respecting(reduceMotion: reduceMotion, toEmpty ? close : emergence(isHUD: isHUD))
+    }
+
     /// Provenance-aware animation for the surface's GEOMETRY (frame + corner
     /// radius) — never its opacity. The motion contract: transitions between two
     /// visible layouts morph (compact↔expanded, now-playing↔HUD) under the
     /// directional spring; an appearance from hidden or a disappearance to hidden
-    /// is a fade at the FINAL frame — no geometry travel. So when either side is
+    /// is a fade at the FINAL frame — no geometry travel (the notch pours its
+    /// outline over that same final frame, `notchOutline`). So when either side is
     /// the hidden/empty layout this returns nil: the frame and radius SNAP to the
     /// destination while the opacity (animated separately in each view) fades. Nil
     /// on the geometry alone is why a HUD born from hidden lands at its own rule
