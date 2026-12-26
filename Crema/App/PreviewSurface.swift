@@ -6,6 +6,7 @@ import SwiftUI
 struct PreviewSurface: View {
     let size: CGSize
     let isOpaque: Bool
+    let edgeIsLit: Bool
     let hangsFromTopEdge: Bool
     let arrangement: PreviewContentArrangement
     /// The corner of a floating surface: the pictures round every skin alike.
@@ -20,18 +21,18 @@ struct PreviewSurface: View {
             // and the skin welded to the bezel correctly casts none.
             .previewDepth(floats: !hangsFromTopEdge)
             .overlay { content }
-            // The floating skins' own border (vibrantSurface), read from the one
+            // The card's own border (vibrantSurface), read from the one
             // place its numbers live: the real surface ramps a specular from the
             // top edge, and at this size a hairline that fades reads as no edge at
             // all, so the picture takes that ramp's brightest point
             // (`SurfaceChrome.tileStrokeTopOpacity`) as a flat line, at the
             // specular's own width. Neither number is written out here: a literal
             // would be a second description of a border the app draws elsewhere,
-            // in the one place a user compares the skins. Only the notch has none —
-            // it camouflages with the cutout it covers, and that is the difference
-            // a user names first when the three are side by side.
+            // in the one place a user compares the skins. The notch has none, as
+            // it camouflages with the cutout it covers, and neither has classic,
+            // which is matte.
             .overlay {
-                if !isOpaque {
+                if edgeIsLit {
                     shape.strokeBorder(
                         .white.opacity(SurfaceChrome.tileStrokeTopOpacity),
                         lineWidth: SurfaceChrome.specularWidth

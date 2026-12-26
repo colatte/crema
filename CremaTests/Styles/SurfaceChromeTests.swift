@@ -93,11 +93,24 @@ struct SurfaceChromeTests {
         #expect(SurfaceChrome.glassDimmedInkRatioOverBlackDesktop >= SurfaceChrome.whiteInkRatioOverBlackDesktop)
     }
 
-    @Test func theBareGlassIsBelowTheMinimumAndSaysSo() {
-        // The indicator's accepted exception: a number recorded, not a guarantee,
-        // so nothing may hold ink against it as if it were one, and no text sits
-        // on it.
-        #expect(SurfaceChrome.glassBareInkRatioOverWhitePage < WCAGContrast.minimumRatio)
+    @Test func theVeiledGlassCarriesGraphicsAndSaysItDoesNotCarryBareText() {
+        // A number recorded: enough for the indicator's glyph and bar (WCAG 1.4.11
+        // asks 3:1 of a graphic), not for text, which is why the text is shaded.
+        #expect(SurfaceChrome.glassVeiledInkRatioOverWhitePage >= 3)
+        #expect(SurfaceChrome.glassVeiledInkRatioOverWhitePage < WCAGContrast.minimumRatio)
+        #expect(SurfaceChrome.glassTextInkRatioOverWhitePage >= WCAGContrast.minimumRatio)
+    }
+
+    @Test func classicsFilmIsGreyAndLeavesOnlyATraceOfTheDesktop() throws {
+        #expect(SurfaceChrome.matteFilmOpacity > SurfaceChrome.scrimOpacity)
+        #expect(SurfaceChrome.matteFilmOpacity < 1)
+        let film = try #require(NSColor(SurfaceChrome.matteFilm).usingColorSpace(.sRGB))
+        #expect(film.redComponent > 0)
+        #expect(film.saturationComponent == 0)
+        // Whatever the material shows through, white itself included, white ink
+        // holds the minimum: the film alone guarantees it.
+        let lightest = SurfaceChrome.matteFilmWhite * SurfaceChrome.matteFilmOpacity + (1 - SurfaceChrome.matteFilmOpacity)
+        #expect(WCAGContrast.ratio(1, WCAGContrast.luminance(gray: lightest)) >= WCAGContrast.minimumRatio)
     }
 
     @Test func theGlassRimIsLitFromAboveAndAlmostAbsentDownTheSides() {
@@ -113,18 +126,5 @@ struct SurfaceChromeTests {
         let light = SurfaceChrome.glassRim.filter { $0.middle == 0 }
         #expect(!light.isEmpty)
         #expect(SurfaceChrome.glassRimHeld.from < SurfaceChrome.glassRimHeld.to)
-    }
-
-    @Test func thePlayersRimIsTheIndicatorsSofter() {
-        // The same strokes, none of them brighter than the indicator's, which is
-        // the one matched to the system's.
-        let indicator = SurfaceChrome.glassRim(carriesText: false)
-        let player = SurfaceChrome.glassRim(carriesText: true)
-        #expect(indicator.map(\.width) == SurfaceChrome.glassRim.map(\.width))
-        #expect(player.map(\.width) == indicator.map(\.width))
-        for (soft, matched) in zip(player, indicator) {
-            #expect(soft.top < matched.top && soft.middle <= matched.middle && soft.bottom < matched.bottom)
-            #expect(soft.top > 0)
-        }
     }
 }

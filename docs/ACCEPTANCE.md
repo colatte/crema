@@ -146,15 +146,15 @@
     that device's glyph in place of the speaker; the Mac's own speakers and any
     device it cannot name keep the speaker, and mute shows the slashed speaker on
     any device. Switching outputs shows nothing by itself.
-25. Over a white page, Classic stays dark and its glyph and level read clearly.
-    On macOS 26 and later the Card is glass: its HUD turns pale over the page as
-    the system's own volume indicator does, with no shadow and no dark line
+25. Over a white page, Classic stays a dark, matte grey with no light on its edge,
+    and its glyph and level read clearly.
+    On macOS 26 and later the Card is glass, and its HUD and its player are the
+    same mid grey over the page, with no shadow and no dark line
     round it; over a black page it is dark, lit along the top and bottom edges
     and not down the sides, and over a coloured page its edge is a thin light
-    line, never a heavy ring. The player is darker glass
-    over the white page, its title and artist reading clearly. With Increase
-    Contrast on, the HUD dims over the white page too, until its glyph reads
-    clearly. The filled Card HUD's light end has a clean edge: no grey
+    line, never a heavy ring. The player's title, artist and times
+    read clearly over the white page, with no stain round them. With Increase
+    Contrast on, both darken. The filled Card HUD's light end has a clean edge: no grey
     line round it (docs/DECISIONS.md: surface-border-2026, the-card-is-glass).
 26. With BetterDisplay running and "Replace the system indicators" on, a
     brightness key BetterDisplay handles shows Crema's indicator and not

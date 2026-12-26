@@ -2,18 +2,15 @@ import AppKit
 import SwiftUI
 
 extension View {
-    /// Floating-surface material for the Classic skin, and for the Card on
-    /// systems before macOS 26, which have no Liquid Glass (the Card on 26 and
-    /// later takes `cardSurface`; the notch style is opaque black — it
-    /// camouflages with the hardware cutout and takes neither this material nor
-    /// the border below: an edge there would draw the very outline that skin
-    /// exists to hide).
+    /// Floating-surface material for the Card on systems before macOS 26, which
+    /// have no Liquid Glass (on 26 and later it takes `cardSurface`; Classic takes
+    /// `matteSurface`; the notch style is opaque black — it camouflages with the
+    /// hardware cutout and takes neither a material nor the border below: an edge
+    /// there would draw the very outline that skin exists to hide).
     ///
-    /// Classic stays here by identity: it is the pre-Tahoe bezel, dark and
-    /// translucent, and glass would erase what it recalls (docs/DECISIONS.md:
-    /// the-card-is-glass). The material is the classic vibrancy one forced active
-    /// — public, stable and focus-independent in a never-key panel, where Liquid
-    /// Glass draws flat (see the design note).
+    /// The material is the classic vibrancy one forced active — public, stable and
+    /// focus-independent in a never-key panel, where Liquid Glass draws flat (see
+    /// the design note).
     ///
     /// The edge is the surface itself: the film (`SurfaceChrome.scrim`) keeps it
     /// dark over any desktop, so it stands out from a bright one on its own, and
@@ -51,29 +48,40 @@ extension View {
     /// Never-key glass draws no specular edge and is as light as this material
     /// over a white page; with semantic ink it follows the system appearance, not
     /// the backdrop. The Card's glass answers both: it strokes the rim itself and
-    /// keeps white ink, dimmed under the player's text and under Increase
-    /// Contrast (`cardSurface`).
+    /// keeps white ink, under one veil (`cardSurface`).
     func vibrantSurface(in shape: some InsettableShape) -> some View {
-        background { SurfaceChrome.scrim }
+        filmedMaterial(SurfaceChrome.scrim, in: shape)
+            .overlay(shape.strokeBorder(SurfaceChrome.specularGradient, lineWidth: SurfaceChrome.specularWidth))
+    }
+
+    /// Classic's surface: the pre-Tahoe bezel, a flat grey block with the desktop
+    /// barely in it and no light on its edge. The same material as
+    /// `vibrantSurface`, under a denser grey film (`SurfaceChrome.matteFilm`).
+    func matteSurface(in shape: some InsettableShape) -> some View {
+        filmedMaterial(SurfaceChrome.matteFilm, in: shape)
+    }
+
+    private func filmedMaterial(_ film: Color, in shape: some InsettableShape) -> some View {
+        background { film }
             .compositingGroup()
             .clipShape(shape)
             .background {
                 VibrancyMaterial()
                     .clipShape(shape.inset(by: SurfaceChrome.materialInset))
             }
-            .overlay(shape.strokeBorder(SurfaceChrome.specularGradient, lineWidth: SurfaceChrome.specularWidth))
     }
 }
 
 /// The floating surface's numbers, in one place, read by the Settings tiles that
 /// draw the same edge in miniature so the picture and the thing cannot drift
-/// apart. Two surfaces live here. The film path's (Classic, and the Card before
-/// macOS 26) has its rationale on `vibrantSurface`: the film carries the
+/// apart. Three surfaces live here. The film path's (the Card before macOS 26)
+/// has its rationale on `vibrantSurface`: the film carries the
 /// boundary, the specular the light, and its values are starting points to tune
 /// on hardware — what must survive a retune is the shape, a dark surface lit at
 /// the top (docs/DECISIONS.md: surface-border-2026). The Card's glass numbers
 /// are measurements, each beside its own reading, applied by `cardSurface`
-/// (docs/DECISIONS.md: the-card-is-glass).
+/// (docs/DECISIONS.md: the-card-is-glass). Classic's is a film alone
+/// (`matteSurface`).
 enum SurfaceChrome {
 
     /// The film between the material and the ink, which keeps the surface dark
@@ -83,6 +91,12 @@ enum SurfaceChrome {
     /// scripts/probes/hud-surface-contrast.swift; a retune re-runs it over white.
     static let scrimOpacity: Double = 0.44
     static var scrim: Color { Color.black.opacity(scrimOpacity) }
+
+    /// Classic's film: grey rather than black, and dense enough that the desktop's
+    /// colour is a trace in it. Taste, against the old bezel's description.
+    static let matteFilmWhite: Double = 0.15
+    static let matteFilmOpacity: Double = 0.78
+    static var matteFilm: Color { Color(white: matteFilmWhite).opacity(matteFilmOpacity) }
 
     /// The surface at its lightest, as the contract `scrimOpacity` is set by:
     /// white ink at the minimum over a white page. Ink held to the minimum on
@@ -130,8 +144,14 @@ enum SurfaceChrome {
     /// app doesn't have, in the one place the user compares the skins.
     static let tileStrokeTopOpacity: Double = specularTopOpacity
 
-    /// The black layer over the Card's glass where white ink must meet the
-    /// minimum (`glassDimming`). Measured with scripts/probes/hud-surface-contrast.swift,
+    /// The black layer over the Card's glass, one for everything it shows: enough
+    /// that the indicator and the player read as one object over a pale page, light
+    /// enough that the glass still takes the page's colour. Set by the player's weakest
+    /// line, `glassTextInkRatioOverWhitePage`.
+    static let glassVeilOpacity: Double = 0.5
+
+    /// The same layer under Increase Contrast, which the HIG asks to deliver the
+    /// minimum on its own. Measured with scripts/probes/hud-surface-contrast.swift,
     /// mode `tint`, on the shipped `.clear` glass (macOS 27.0.1, 2026-10-22):
     /// over a white page 0.5 leaves white ink at 4.28:1, 0.55 at 4.94:1 and 0.6
     /// at 5.75:1; over black, 0.55 at 19.6:1. A layer rather than the glass's
@@ -140,29 +160,33 @@ enum SurfaceChrome {
     /// falls under 4.5:1 over white.
     static let glassDimOpacity: Double = 0.55
 
-    /// The layer for what the glass carries. Text must be read, so the player
-    /// is always dimmed: bare, its title read about 1.7:1 over a white page
-    /// (read off the author's capture, 2026-10-22). The indicator is a glyph and
-    /// a bar whose level reads from its shape, so it shows the glass bare as the
-    /// system's OSD does, and is dimmed only under Increase Contrast, which the
-    /// HIG asks to deliver the minimum (docs/DECISIONS.md: the-card-is-glass).
-    static func glassDimming(_ contrast: ColorSchemeContrast, carriesText: Bool) -> Double {
-        carriesText || contrast == .increased ? glassDimOpacity : 0
+    static func glassVeil(_ contrast: ColorSchemeContrast) -> Double {
+        contrast == .increased ? glassDimOpacity : glassVeilOpacity
     }
 
     /// White ink over the dimmed glass at its lightest and darkest, measured with
     /// `glassDimOpacity` above. Both sit inside the band `whiteInkRatioOverWhitePage`
     /// and `whiteInkRatioOverBlackDesktop` bound, so ink held against that band
-    /// holds on the dimmed glass too: the player's always, the indicator's under
-    /// Increase Contrast.
+    /// holds on the glass under Increase Contrast.
     static let glassDimmedInkRatioOverWhitePage: Double = 4.94
     static let glassDimmedInkRatioOverBlackDesktop: Double = 19.6
-    /// White ink over the BARE glass, over a white page: the same measurement,
-    /// 1.42:1, under the minimum. Accepted for the indicator alone, as the
-    /// system's own OSD accepts it (about 1.5:1, scripts/probes/native-osd-edge.swift),
-    /// and lifted by Increase Contrast; text never sits on it
+    /// White ink over the veiled glass, over a white page, with no shade beside it:
+    /// `glassVeilOpacity` in the same mode `tint`, read again on macOS 27.3.1,
+    /// 2026-12-26. Under the 4.5:1 of text and above the 3:1 of a graphic, which is
+    /// what the indicator's glyph and bar are; text never sits on it unshaded
     /// (docs/DECISIONS.md: the-card-is-glass).
-    static let glassBareInkRatioOverWhitePage: Double = 1.42
+    static let glassVeiledInkRatioOverWhitePage: Double = 4.28
+    /// The player's weakest line there, the times: `glassSupportingInkOpacity` with
+    /// its shade (`shadedOnGlass`), against the ground between its letters. Measured
+    /// with scripts/probes/hud-surface-contrast.swift, mode `text` (macOS 27.3.1,
+    /// 2026-12-26): title 5.24:1, artist 4.78:1, times 4.64:1. Under a veil of 0.4
+    /// the title reads 4.05:1. Invalidated by a run where any of the three falls
+    /// under 4.5:1.
+    static let glassTextInkRatioOverWhitePage: Double = 4.64
+    /// The artist's and the times' white on the glass, nearly the title's: at 0.9
+    /// they read 4.45:1 and 4.32:1 on that run, so size and weight carry the
+    /// hierarchy there.
+    static let glassSupportingInkOpacity: Double = 0.95
 
     /// How far inside the outline the Card's glass, and what is drawn on it, are
     /// cut: the glass draws its own outermost pixel far darker than its body over
@@ -195,16 +219,6 @@ enum SurfaceChrome {
         RimStroke(width: 0.5, top: 0.33, middle: 0, bottom: 0.13),
     ]
 
-    /// The player's rim: the same strokes, softer. Its dimmed body is darker than
-    /// the system's on every page, so the same light reads as a drawn outline
-    /// round it. The softening is the author's taste against that outline, not a
-    /// measurement (docs/DECISIONS.md: the-card-is-glass).
-    static let glassPlayerRimScale: Double = 0.6
-
-    static func glassRim(carriesText: Bool) -> [RimStroke] {
-        carriesText ? glassRim.map { $0.scaled(by: glassPlayerRimScale) } : glassRim
-    }
-
     /// One stroke of the glass rim: its width and its white opacity along the
     /// top, held through the middle and along the bottom.
     struct RimStroke {
@@ -212,10 +226,6 @@ enum SurfaceChrome {
         let top: Double
         let middle: Double
         let bottom: Double
-
-        func scaled(by factor: Double) -> Self {
-            Self(width: width, top: top * factor, middle: middle * factor, bottom: bottom * factor)
-        }
     }
 
     static let glassRimHeld: (from: Double, to: Double) = (0.35, 0.75)

@@ -10,8 +10,7 @@ import Testing
 /// two extremes the floating surface itself reaches — over a black desktop and
 /// over a white page (`SurfaceChrome`) — in the encoded space the surface
 /// composites in. That band is the film path's, and the Card's glass under
-/// Increase Contrast, dimmed into it; the bare glass is the recorded exception
-/// (docs/DECISIONS.md: the-card-is-glass).
+/// Increase Contrast, dimmed into it (docs/DECISIONS.md: the-card-is-glass).
 struct HUDFilledContrastTests {
 
     private var surfaces: [Double] {

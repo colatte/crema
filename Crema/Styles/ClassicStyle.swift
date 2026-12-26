@@ -32,7 +32,7 @@ struct ClassicStyle: PresentationStyle {
     /// would shift the anchor line. The anchor is the ONLY thing that differs:
     /// the size is the shared union of every state, because sizing off the
     /// expanded block alone contained the 200² HUD by arithmetic coincidence
-    /// (230 × 224 happens to cover it), and the first state resize past it would
+    /// (230 × 232 happens to cover it), and the first state resize past it would
     /// clip the morph at the window edge.
     func windowFrame(on geometry: ScreenGeometry) -> CGRect {
         fixedWindowFrame(on: geometry, anchor: .bottom)
@@ -73,28 +73,25 @@ enum ClassicMetrics {
     /// enough for a capsule to make sense.
     static let cornerRadius: CGFloat = 18
 
-    /// 80 keeps the compact content (artwork + two text lines + waveform)
-    /// within the block's padded height — 96 overflowed and collapsed the
-    /// vertical padding.
-    static let compactArtworkSide: CGFloat = 80
+    /// Kept with the text's two lines inside the block's padded height, a few
+    /// points to spare: see `compactGap`.
+    static let compactArtworkSide: CGFloat = 96
     /// Cover radii sit squarer than the floating skins' (~0.15 of the side vs
     /// their ~0.25): the cover follows the block's own 18 pt radius language —
     /// part of the bezel identity, not a missed calibration.
-    static let compactArtworkRadius: CGFloat = 12
-    /// The anchor without dominance: 88 keeps the artwork at ~⅓ of the block
-    /// (140 ate half of it and pushed everything else together).
-    static let expandedArtworkSide: CGFloat = 88
-    static let expandedArtworkRadius: CGFloat = 14
+    static let compactArtworkRadius: CGFloat = 14
+    /// The compact cover's own size, so opening the block never shrinks it, and
+    /// the anchor without dominance (140 ate half of the block and pushed
+    /// everything else together).
+    static let expandedArtworkSide: CGFloat = compactArtworkSide
+    static let expandedArtworkRadius: CGFloat = compactArtworkRadius
     static let hudIconSize: CGFloat = 56
     static let contentPadding: CGFloat = 16
-    /// Compact stack gap (artwork / text / waveform), and the only term in that
-    /// stack with slack in it. The padded height is 170 − 2 × 16 = 138, and the
-    /// stack is artwork 80 + gap + the two-line text + gap + the 12 pt waveform:
-    /// measured at 137 with an 8 pt gap, which is one point from collapsing the
-    /// vertical padding the way a 96 pt artwork does. 7 buys back two, and
-    /// the point it replaces sits inside a line height's rounding — luck, not a
-    /// margin. Re-do this sum before growing anything in the compact stack.
-    static let compactGap: CGFloat = 7
+    /// Compact stack gap (artwork / text). The padded height is 170 − 2 × 16 = 138,
+    /// and the stack is artwork 96 + gap + the two-line text, about 29: 134, which
+    /// leaves 4. Past 138 the vertical padding collapses, so re-do this sum before
+    /// growing anything in the compact stack.
+    static let compactGap: CGFloat = 9
     /// The HUD breathes wider than the media states: a lone glyph over the
     /// segmented track wants more air than the packed media block.
     static let hudPadding: CGFloat = contentPadding + 8
