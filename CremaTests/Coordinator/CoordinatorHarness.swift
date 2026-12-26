@@ -11,6 +11,7 @@ struct CoordinatorHarness {
     let keyboard = MockKeyboardBrightnessController()
     /// The output's level as the placement preview reads it.
     let volumeReading = MockVolumeReading()
+    let defaultBrowser = MockDefaultBrowserSource()
     /// The neighbour's actuator (BetterDisplay). Present only when a test asks
     /// for it, so every other test keeps the single-actuator wiring.
     let external: MockScreenBrightnessController?
@@ -42,6 +43,7 @@ struct CoordinatorHarness {
             keyboardBrightnessController: keyboard,
             externalScreenBrightnessController: external,
             volumeReading: volumeReading,
+            defaultBrowserSource: defaultBrowser,
             clock: clock,
             hudRevertDelay: hudRevertDelay,
             nowPlayingLinger: nowPlayingLinger,
