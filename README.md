@@ -104,28 +104,21 @@ step can be skipped, and the menu bar's **Welcome Tour…** brings it back.
 2. Open it and drag **Crema** into Applications.
 3. Open Crema. It lives in the menu bar, not the Dock, and updates itself.
 
-> [!NOTE]
-> Crema isn't notarized by Apple yet (that needs a paid Apple Developer
-> account), so the first time you open it macOS warns that it's from an
-> "unidentified developer." Open **System Settings → Privacy & Security**,
-> scroll to the note about Crema and click **Open Anyway**, once. If there's no
-> button (some managed or non-admin accounts), run this in Terminal:
->
-> ```bash
-> xattr -dr com.apple.quarantine /Applications/Crema.app
-> ```
+Crema is signed with an Apple Developer ID and notarized by Apple, so macOS opens
+it like any other downloaded app: it asks once whether to open it, and that's all.
 
 ### Verifying the download
 
-Because macOS can't vouch for Crema, you can. Every release is signed with the
-same certificate, and this is its SHA-256 fingerprint:
+macOS checks Apple's notarization on its own the first time you open Crema. To
+check by hand who signed your copy, this is the SHA-256 fingerprint of the
+certificate every release is signed with:
 
 ```
-e63ac01ad80ea8cb9846840ab5a568c5d65725ef16623abf3da8657986b81b37
+5a139ce475c3267b1f64147479d2e256fc67a9caa0f833aa6d9beebf8e372f3d
 ```
 
-Before opening Crema for the first time, check that your copy's seal is intact
-and that it was signed with that certificate:
+This checks that your copy's seal is intact and that it was signed with that
+certificate:
 
 ```bash
 codesign --verify --deep --strict /Applications/Crema.app && d=$(mktemp -d) && codesign -d --extract-certificates="$d/cert" /Applications/Crema.app 2>/dev/null && shasum -a 256 "$d/cert0"
@@ -139,6 +132,9 @@ printed (an error from `codesign`, "No such file", or a different hash), don't
 open the app; [open an issue](https://github.com/colatte/crema/issues) instead.
 Each release's notes also list the SHA-256 of `Crema.dmg`, which
 `shasum -a 256 ~/Downloads/Crema.dmg` prints.
+
+Versions up to 2.0.1 aren't notarized and carry an older certificate, whose
+fingerprint is `e63ac01ad80ea8cb9846840ab5a568c5d65725ef16623abf3da8657986b81b37`.
 
 ## Privacy
 

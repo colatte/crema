@@ -15,12 +15,9 @@ version: 2
 #
 # Scope: `github-actions` covers `uses:` references only; the linter and Xcode
 # pins are plain env values, invisible to Dependabot, and stay a manual review.
-# `swift` is a declared bet: the manifest is not a Package.swift but the Xcode
-# project (pins at Crema.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
-# Package.resolved), which Dependabot learned to read behind a feature flag
-# (dependabot-core #14332, merged 2026-03-05) the documentation does not yet
-# mention. The first PR it opens — or the first "no manifest found" under
-# Insights → Dependency graph → Dependabot — decides whether the entry stays.
+# `swift` reads no Package.swift but the Xcode project (pins at
+# Crema.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved;
+# dependabot-core #14332), and it works: the Sparkle PRs come from this entry.
 updates:
   - package-ecosystem: github-actions
     directory: /

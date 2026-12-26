@@ -39,6 +39,6 @@
 
 ## scripts/
 
-- [release.sh](https://github.com/colatte/crema/blob/main/scripts/release.sh) — the release: build, build-number stamp, signing (ad-hoc / self-signed / Developer ID + notarization), dmg, and the appcast regeneration. It commits nothing.
+- [release.sh](https://github.com/colatte/crema/blob/main/scripts/release.sh) — the release: build, build-number stamp, signing and notarization (Developer ID; ad-hoc and self-signed for local builds and forks), dmg, and the appcast regeneration. It commits nothing.
 - [check-catalog.py](https://github.com/colatte/crema/blob/main/scripts/check-catalog.py) and [check-catalog-selftest.py](https://github.com/colatte/crema/blob/main/scripts/check-catalog-selftest.py) — the String Catalog gate, plus the self-test that proves the gate still fails on every rule it claims to enforce. Both run in CI; Xcode enforces none of it.
 - `probes/` — standalone hardware probes (`swift scripts/probes/<name>.swift`). Each one decides a question no unit test can answer — is the neighbour publishing, does a held media key repeat, does one keypress move two displays — and each carries a control that makes a negative result mean something. They are instruments, not part of the app or of CI.

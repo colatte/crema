@@ -42,7 +42,7 @@ struct LoginItemReconcilerTests {
 
     @Test func aRegistrationLostAcrossBuildsWasRevoked() {
         // The field case: the bundle's identity changed (rebuild, reinstall, or
-        // the eventual Developer ID move) and macOS dropped the record without
+        // a release under another certificate) and macOS dropped the record without
         // telling anyone.
         #expect(LoginItemReconciler.outcome(
             intends: true, recordedBuild: "10200", currentBuild: "10300", status: .notRegistered

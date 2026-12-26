@@ -3,8 +3,8 @@
 ///
 /// The registration lives beyond the Background Task Management boundary, and
 /// macOS invalidates it whenever the bundle's code identity changes (a rebuild,
-/// a reinstall, and — the one that will hit every installed user at once — the
-/// eventual move to Developer ID). The app can't see that happen: the status
+/// a reinstall, and — the one that reaches every installed user at once — a
+/// release signed by another certificate). The app can't see that happen: the status
 /// simply reads `.notRegistered` afterwards, and without a persisted intent the
 /// user's choice disappears in silence — a loss confirmed on hardware
 /// (docs/DECISIONS.md: login-item-intent, the J7 class).

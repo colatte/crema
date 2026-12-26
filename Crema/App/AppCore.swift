@@ -526,12 +526,13 @@ final class AppCore {
     /// the reinstall trigger (post the notification → reinstall) without booting
     /// the whole graph. Returns the observer token AppCore retains.
     /// The center carries the production default, so a test that omits it is
-    /// posting where the app really listens. Its wake siblings take no center at
-    /// all for the same reason, and the measured lesson behind that is recorded on
-    /// them: a seam that lets the caller name the center pins the JOIN and says
-    /// nothing about WHICH center is joined — screen parameters are posted by
-    /// NSApplication on `.default`, and pointing this at NSWorkspace's center would
-    /// leave a hotplug with neither a tap reinstall nor a panel for the new screen —
+    /// posting where the app really listens. Its wake siblings carry their own
+    /// center's default the same way, and the lesson behind that is recorded on
+    /// their notification names: a seam that lets the caller name the center pins
+    /// the JOIN and says nothing about WHICH center is joined — screen parameters
+    /// are posted by NSApplication on `.default`, and pointing this at NSWorkspace's
+    /// center would leave a hotplug with neither a tap reinstall nor a panel for the
+    /// new screen —
     /// a mutation only `theScreenParameterSeamListensOnTheCenterNSApplicationPostsOn`
     /// catches.
     static func wireScreenParameterReinstall(
@@ -628,7 +629,7 @@ final class AppCore {
         Self.declareStyleEverywhere(style, in: preferences, applyingTo: windowManager)
     }
 
-    /// Extracted as a static for the reason the other five wiring statics are
+    /// Extracted as a static for the reason the other wiring statics are
     /// (`wireActiveSourceEnded`, the three `wire*Reinstall`, `reconcileLoginItemIntent`):
     /// reaching it through an instance means constructing `AppCore`, which boots the
     /// real system sources, so through an instance the behaviour is unreachable by
@@ -642,7 +643,7 @@ final class AppCore {
     /// Both collaborators are already constructible in a test without touching a
     /// system API (Preferences over ephemeral defaults; WindowManager over the fake
     /// panel factory), which is what makes the seam worth having. The residual is the
-    /// same one the other five accept and is stated so nobody reads more into it: a
+    /// same one those others accept and is stated so nobody reads more into it: a
     /// mutation that removes the DELEGATION above is still not caught.
     static func declareStyleEverywhere(
         _ style: Style,
@@ -702,7 +703,8 @@ final class AppCore {
         var candidates: [NowPlayingCandidate] = []
 
         if let paths = MediaRemoteAdapterPaths.inBundle() {
-            let probe = MediaRemoteAdapterProbe(paths: paths)
+            let adapterProbe = MediaRemoteAdapterProbe(paths: paths)
+            let probe = SpacedAvailabilityProbe { await adapterProbe.isAvailable() }
             #if DEBUG
             let adapterDisabled = UserDefaults.standard.bool(forKey: "CremaDisableAdapter")
             #else
@@ -902,8 +904,8 @@ extension AppCore {
     /// write rule without booting the graph (same reason as the reinstall seams).
     /// The SMAppService error is logged here: the snap-back tells the user it
     /// failed, the log says why — registration failures are a real field scenario
-    /// under self-signed distribution, and the toggle alone cannot distinguish the
-    /// causes.
+    /// whenever the bundle's code identity changes, and the toggle alone cannot
+    /// distinguish the causes.
     ///
     /// The intent, and the build it was recorded under, is written ONLY when the
     /// call did not throw. The build stamp is the discriminator the revocation
@@ -1681,8 +1683,8 @@ extension AppCore {
 
     /// One display's own style — the override that outranks the declaration, for
     /// the display in front of the user.
-    func setStyle(_ style: Style, for display: DisplayUUID) {
-        Self.applyStyleOverride(style, on: display, in: preferences, applyingTo: windowManager)
+    func setStyle(_ style: Style, for screen: ScreenDescription) {
+        Self.applyStyleOverride(style, on: screen, in: preferences, applyingTo: windowManager)
     }
 
     /// Writes the per-display override and swaps that display's panel from the
@@ -1693,14 +1695,26 @@ extension AppCore {
     /// (docs/DECISIONS.md: global-style-default). `refreshStyles` re-resolves every
     /// display and rebuilds only the ones whose answer changed, so the untouched
     /// displays keep their live panels — and their hover monitors with them.
+    ///
+    /// A style the screen does not draw is refused HERE, on the write path, and not
+    /// only by the Settings row that offers it: the row's refusal guards one caller,
+    /// and the next per-display caller would store a Notch override on a panel with
+    /// no slit, which renders Card and reads back selected-and-disabled forever
+    /// (docs/DECISIONS.md: the-chrome-is-not-the-guarantee). The
+    /// rule is `Style.isHonoured`, the resolver the panels render by and the one
+    /// `DisplayStyleOptions.isEnabled` asks, so the two cannot disagree. Hence the
+    /// whole screen rather than its UUID: the geometry is what answers.
+    @discardableResult
     static func applyStyleOverride(
         _ style: Style,
-        on display: DisplayUUID,
+        on screen: ScreenDescription,
         in preferences: Preferences,
         applyingTo windowManager: WindowManager
-    ) {
-        preferences.setStyle(style, for: display)
+    ) -> Bool {
+        guard style.isHonoured(on: screen.geometry) else { return false }
+        preferences.setStyle(style, for: screen.id)
         windowManager.refreshStyles()
+        return true
     }
 
     /// Returns one display to the declaration — the "follow the global choice"

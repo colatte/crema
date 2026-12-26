@@ -3,11 +3,11 @@
 # release.sh — build a production Crema.app, package it as Crema.dmg, and regenerate
 # the Sparkle appcast. Usage: ./scripts/release.sh <version>   (e.g. ./scripts/release.sh 1.0.0)
 #
-# Signing modes, by CREMA_SIGN_IDENTITY: empty = ad-hoc (local/testing). A
-# "Developer ID Application: …" cert = Developer ID (sign + notarize + staple) via the
-# CREMA_NOTARY_PROFILE keychain profile (default "CremaNotary"). Any other non-empty
-# identity = self-signed: signs with a stable code identity so the Accessibility grant
-# persists across releases, but is not notarized (Apple only notarizes Developer ID).
+# Signing modes, by CREMA_SIGN_IDENTITY: unset = the "Developer ID Application" cert in the
+# keychain, which is what ships (sign + notarize + staple, via the CREMA_NOTARY_PROFILE
+# keychain profile, default "CremaNotary"). Set but empty (CREMA_SIGN_IDENTITY=) = ad-hoc
+# (local/testing). Any other identity = self-signed: a stable code identity, but not
+# notarized (Apple only notarizes Developer ID), so Gatekeeper refuses it at first launch.
 #
 # Identity builds (self-signed or Developer ID) also re-sign the nested Sparkle code with
 # our identity and regenerate docs/appcast.xml; ad-hoc is a throwaway test build and does
@@ -105,9 +105,10 @@ DMG_VERSIONED="$REPO_ROOT/Crema-$VERSION.dmg"   # byte-identical copy of Crema.d
 STAGING_DIR="$REPO_ROOT/build/appcast-staging"  # holds ONLY the new dmg so generate_appcast emits a one-item feed
 APPCAST="$REPO_ROOT/docs/appcast.xml"           # versioned; regenerated here, published by a push to main (Pages serves /docs)
 
-# Signing mode: empty = ad-hoc; "Developer ID Application …" = Developer ID + notarize; any other non-empty = self-signed (sign only).
+# Signing mode: unset = Developer ID + notarize; set but empty = ad-hoc; an identity not starting with "Developer ID Application" = self-signed (sign only).
+# The default is the certificate's kind, not its full name: codesign matches a substring, and aborts as ambiguous if the keychain holds two.
 # NOTARY_PROFILE is a notarytool keychain profile created once out of band; no secret lives here.
-SIGN_IDENTITY="${CREMA_SIGN_IDENTITY:-}"
+SIGN_IDENTITY="${CREMA_SIGN_IDENTITY-Developer ID Application}"
 NOTARY_PROFILE="${CREMA_NOTARY_PROFILE:-CremaNotary}"
 ENTITLEMENTS="$REPO_ROOT/Crema.entitlements"
 SELF_SIGNED_ENTITLEMENTS="$REPO_ROOT/Crema-SelfSigned.entitlements"
@@ -141,20 +142,46 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
         fail "Tag $TAG already exists. Its build number ($BUILD_NUMBER) is derived from the version, so re-releasing it leaves every existing install seeing no update. Bump the patch."
     fi
 
-    if command -v swiftlint >/dev/null 2>&1; then
-        swiftlint lint --strict --quiet >/dev/null \
-            || fail "SwiftLint (--strict) failed. Run 'swiftlint lint --strict' to see it."
-        info "SwiftLint: clean"
-    else
-        info "SwiftLint not installed — skipped here (CI still gates it)."
-    fi
-    if command -v swiftformat >/dev/null 2>&1; then
-        swiftformat --lint "$REPO_ROOT" >/dev/null 2>&1 \
-            || fail "SwiftFormat found unformatted files. Run 'swiftformat .' to fix."
-        info "SwiftFormat: clean"
-    else
-        info "SwiftFormat not installed — skipped here (CI still gates it)."
-    fi
+    # The stamp below overrides the project's MARKETING_VERSION for this build
+    # only, so a project left behind made every Debug and CI build report a version
+    # long since shipped, and a bug report from one names the wrong release. The
+    # release is therefore cut from a commit whose project already says what it is.
+    # The build number stays derived (nothing to bump there): only this one.
+    PROJECT_VERSIONS="$(sed -n 's/^[[:space:]]*MARKETING_VERSION = \(.*\);$/\1/p' "$REPO_ROOT/Crema.xcodeproj/project.pbxproj" | sort -u)"
+    [[ "$PROJECT_VERSIONS" == "$VERSION" ]] \
+        || fail "The project's MARKETING_VERSION is '$(echo $PROJECT_VERSIONS)', not $VERSION. Set it to $VERSION in every build configuration and commit that before releasing."
+
+    # A release does not pass through CI, so "CI still gates it" was never true of
+    # what this script builds: a missing linter here would ship an unlinted commit.
+    # The linters are therefore required, at the versions CI pins — read from
+    # ci.yml, the one home of those numbers, because another version can pass a
+    # tree CI rejects.
+    CI_WORKFLOW="$REPO_ROOT/.github/workflows/ci.yml"
+    ci_pin() {
+        sed -n "s/^ *$1: \"\(.*\)\"$/\1/p" "$CI_WORKFLOW" | head -n 1
+    }
+    SWIFTLINT_PIN="$(ci_pin SWIFTLINT_VERSION)"
+    SWIFTFORMAT_PIN="$(ci_pin SWIFTFORMAT_VERSION)"
+    [[ -n "$SWIFTLINT_PIN" && -n "$SWIFTFORMAT_PIN" ]] \
+        || fail "Could not read SWIFTLINT_VERSION / SWIFTFORMAT_VERSION from $CI_WORKFLOW; the gate needs CI's pins."
+
+    command -v swiftlint >/dev/null 2>&1 \
+        || fail "SwiftLint is not installed. Install $SWIFTLINT_PIN, the version CI pins: https://github.com/realm/SwiftLint/releases/tag/$SWIFTLINT_PIN"
+    SWIFTLINT_HAVE="$(swiftlint version 2>/dev/null || true)"
+    [[ "$SWIFTLINT_HAVE" == "$SWIFTLINT_PIN" ]] \
+        || fail "SwiftLint is ${SWIFTLINT_HAVE:-unreadable}, CI pins $SWIFTLINT_PIN. Install that one: https://github.com/realm/SwiftLint/releases/tag/$SWIFTLINT_PIN"
+    swiftlint lint --strict --quiet >/dev/null \
+        || fail "SwiftLint (--strict) failed. Run 'swiftlint lint --strict' to see it."
+    info "SwiftLint $SWIFTLINT_HAVE: clean"
+
+    command -v swiftformat >/dev/null 2>&1 \
+        || fail "SwiftFormat is not installed. Install $SWIFTFORMAT_PIN, the version CI pins: https://github.com/nicklockwood/SwiftFormat/releases/tag/$SWIFTFORMAT_PIN"
+    SWIFTFORMAT_HAVE="$(swiftformat --version 2>/dev/null || true)"
+    [[ "$SWIFTFORMAT_HAVE" == "$SWIFTFORMAT_PIN" ]] \
+        || fail "SwiftFormat is ${SWIFTFORMAT_HAVE:-unreadable}, CI pins $SWIFTFORMAT_PIN. Install that one: https://github.com/nicklockwood/SwiftFormat/releases/tag/$SWIFTFORMAT_PIN"
+    swiftformat --lint "$REPO_ROOT" >/dev/null 2>&1 \
+        || fail "SwiftFormat found unformatted files. Run 'swiftformat .' to fix."
+    info "SwiftFormat $SWIFTFORMAT_HAVE: clean"
     # The third CI gate, and the one this script had been missing. A release is the
     # only path out of this repository that does not pass through CI, so a catalog
     # broken here — an orphan key, a defaultValue that drifted from the code, a %@
@@ -312,7 +339,8 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     # Identity string picks the shape: "Developer ID Application …" = Developer ID (notarizable); any other non-empty = self-signed (sign only).
     [[ -f "$ENTITLEMENTS" ]] || fail "Entitlements file not found: $ENTITLEMENTS"
     security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGN_IDENTITY" \
-        || fail "Signing identity not in the keychain: '$SIGN_IDENTITY'. List them with: security find-identity -v -p codesigning"
+        || fail "Signing identity not in the keychain: '$SIGN_IDENTITY'. List them with: security find-identity -v -p codesigning
+    For a local test build with no certificate, run with CREMA_SIGN_IDENTITY= (empty)."
     if [[ "$SIGN_IDENTITY" == "Developer ID Application"* ]]; then
         TIMESTAMP_FLAG=--timestamp   # Apple recommends a timestamp for Developer ID/notarization
         RUNTIME_FLAG="--options runtime"   # notarization requires hardened runtime; the real Team ID satisfies library validation
@@ -425,8 +453,9 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     info "All ${#CONSISTENCY_ITEMS[@]} nested binaries match the app: $APP_LEAF (team ${APP_TEAM:-none})"
 
     # The leaf certificate's SHA-256, for the Release body: a first install happens outside
-    # Sparkle, so the EdDSA signature does not protect it, and "Open Anyway" accepts any
-    # certificate. Published beside the DMG's digest, it is what a person can check by hand.
+    # Sparkle, so the EdDSA signature does not protect it, and Gatekeeper accepts any
+    # developer's notarized app, not only this one. Published beside the DMG's digest, it is
+    # what a person can check by hand.
     codesign -d --extract-certificates="$BUILD_DIR/signing-cert" "$APP" >/dev/null 2>&1 \
         || fail "could not extract the signing certificate from $APP_NAME"
     CERT_SHA256="$(shasum -a 256 "$BUILD_DIR/signing-cert0" | cut -d' ' -f1)"
@@ -443,7 +472,7 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
         info "Signed self-signed (hardened runtime on the app, library validation off, no timestamp)."
     fi
 else
-    info "Ad-hoc signing $APP_NAME (CREMA_SIGN_IDENTITY unset — local/testing build)."
+    info "Ad-hoc signing $APP_NAME (CREMA_SIGN_IDENTITY is empty — local/testing build)."
     # --deep is fine for ad-hoc: no entitlements to mis-apply. The grant does not
     # survive rebuilds and Gatekeeper still prompts. No hardened runtime here: an
     # ad-hoc signature has no Team ID and this path applies no entitlements, so
@@ -489,6 +518,13 @@ fi
 # 4. Notarize + staple (Developer ID only)
 
 if [[ "$SIGN_IDENTITY" == "Developer ID Application"* ]]; then
+    # The .dmg needs a signature of its own: Apple notarizes an unsigned one and stapler
+    # accepts it, but the Gatekeeper check below then refuses it ("no usable signature").
+    # Signed before submitting, since signing changes the bytes the ticket is issued for.
+    step "Signing $DMG_NAME"
+    codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG_OUT" || fail "codesign failed on $DMG_NAME"
+    codesign --verify --strict "$DMG_OUT" || fail "signature did not verify on $DMG_NAME"
+
     # Notarize then staple the .dmg. The app copied to /Applications is notarized but
     # not stapled, so its first launch uses the online Gatekeeper check.
     # notarytool submit --wait exits 0 even when Invalid, so success = grep "status: Accepted".
@@ -794,6 +830,6 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     info "4. Confirm it is live and points at this release:"
     info "   curl -fsS https://colatte.github.io/crema/appcast.xml | grep -E 'sparkle:version|Crema-$VERSION\\.dmg'"
 else
-    printf '\n%sNote%s — ad-hoc test build: no appcast, no enclosure (set CREMA_SIGN_IDENTITY for a real release).\n' "$BOLD" "$RESET"
+    printf '\n%sNote%s — ad-hoc test build: no appcast, no enclosure (leave CREMA_SIGN_IDENTITY unset for a real release).\n' "$BOLD" "$RESET"
     info "open \"$DMG_OUT\"   → drag Crema into Applications, confirm it launches."
 fi

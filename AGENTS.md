@@ -1,8 +1,7 @@
 # Crema
 
-Minimalist macOS utility: now playing by the notch (a floating card on displays
-without one) and its own volume, screen-brightness and keyboard-brightness HUDs
-in place of the native ones, in a style chosen for all displays or per display.
+Minimalist macOS utility: now playing by the notch (a card on displays without
+one) and its own volume and brightness HUDs, in a style for all displays or each.
 
 Contract for how code is written here. A convention decided with the user
 enters as one line with its why. 150 lines at most; a section with no real
@@ -41,7 +40,7 @@ Crema/
   Sources/        # the system edge: PROTOCOLS at the root, subfolder per tech
   Coordinator/    # the one @Observable of presentation state; timers ONLY here
   Windows/        # one fixed-size NSPanel per surface; frames by hand
-  Styles/         # skins: one View + one frame rule each; never touch the core
+  Styles/         # skins: `SurfaceStyleBody` + a frame rule; never touch the core
   App/            # composition root, menu, Settings, Preferences, policies
 CremaTests/       # mirrors the app; Mocks/ implements the sources' protocols
 ThirdParty/       # vendored mediaremote-adapter; outside lint, not ours
@@ -58,7 +57,6 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
   adapter → JXA → feature off, and every link degrades without crashing.
 - Never use a brightness API beyond the spike-validated pair, DisplayServices
   and CoreBrightness, keyboard ID enumerated; a nil symbol means unavailable.
-  The rationale header in `Crema/Sources/Brightness/` keeps its content.
 - Never implement DDC; external displays belong to BetterDisplay, never a
   requirement (docs/DECISIONS.md: external-brightness-is-write-only).
 - Never suppress the native OSD without opt-in, reversibility and apply+verify
@@ -70,7 +68,6 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
   and stops (docs/DECISIONS.md: media-key-chain-contention).
 - Never keep OSD suppression engaged with the screen locked; nothing is drawn
   over it (docs/DECISIONS.md: the-lock-screen-was-built-and-taken-out).
-- Never couple a skin to the core; it conforms to `SurfaceStyleBody` and draws.
 - Never size or move a window from SwiftUI; the NSPanel is fixed and only the
   content animates (docs/DECISIONS.md: hover-follows-the-eye).
 - Never trust the chrome for a write guarantee; the pure rule refuses
@@ -87,9 +84,12 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 
 - Stack: Swift 6 mode, SwiftUI over borderless NSPanels, accessory app; target
   macOS 14 on the macOS 27 SDK; one dependency, Sparkle 2.9.4 exact. Shipping
-  is self-signed; the release ritual: docs/RELEASE-GUIDE.md.
+  is Developer ID, notarized; the release ritual: docs/RELEASE-GUIDE.md.
 - Naming: one main type per file; a protocol names the capability (`Source`),
   an implementation technology + capability (`BetterDisplayOSDSource`).
+- Language: names, comments, tests and docs in English, one language per name.
+- UI text: English, pt-BR as translation; no literal in a view, semantic keys in
+  `Crema/Localizable.xcstrings`; only its script catches drift. docs/INTERNATIONALIZATION.md.
 - Concurrency: `@MainActor` on Coordinator, WindowManager, views and skin view
   state, not pure values; sources produce anywhere, main consumes; timers are
   Tasks on the injected `SleepClock`. A blocking call raced against a deadline
@@ -115,9 +115,6 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - Preferences: `UserDefaults` behind the injected `Preferences` type, keyed per
   display by UUID translated at the edge; a non-zero default reads
   `object(forKey:) as? T ?? default`, opt-ins born off. Log: `Logger.crema(_:)`.
-- i18n: never a UI literal in a view; `String(localized:defaultValue:)` under
-  semantic keys in `Crema/Localizable.xcstrings` (en, pt-BR). Only the catalog
-  script catches drift, Xcode does not. Depth: docs/INTERNATIONALIZATION.md.
 
 ## Gotchas
 
@@ -129,7 +126,7 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 
 ## Known gaps
 
-- G1 — `AppCore.init` mostly unpinned by decision; 26 static seams are pinned.
+- G1 — `AppCore.init` mostly unpinned by decision; 27 static seams are pinned.
 - G2 — Three 0...1 clamps unshared; the third refuses NaN, so the gate is met.
 - G3 — Waveform and title marquee carry no time veto; reopens on a power read.
 - G4 — A process ending is not its children's; `release.sh` reaps the adapter.
@@ -141,9 +138,12 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - G10 — The browser filter runs after translation; browsers known by prefix.
 - G11 — An older signed feed can be served again and freeze clients there.
 - G12 — No sender identity on BetterDisplay's channel: readings can be forged.
-- G13 — The vendored adapter's binaries carry no upstream commit or digest.
-- G14 — Whoever can write Crema.app swaps the adapter or a library in it.
+- G13 — The vendored adapter's binaries were never compared with a rebuild.
+- G14 — Whoever can write Crema.app swaps the adapter it starts.
 - G16 — Two hover hypotheses and two motion constants await a hardware probe.
+- G17 — Private brightness casts check presence, not signature; probe 2 checks.
+- G18 — Now playing needs `/usr/bin/perl`, which Apple says will leave macOS.
+- G19 — A MediaRemote subscription dying quietly freezes the track; PLAN T13.1.
 
 ## Open decisions
 
