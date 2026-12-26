@@ -14,7 +14,7 @@ enum PromotionBoundary {
         // First playing emission (no prior identity) is mid-track, not a
         // boundary: cutting over on it would flicker the surface the user is
         // already watching.
-        guard let previous else { return false }
-        return current.title != previous.title || current.artist != previous.artist
+        guard previous != nil else { return false }
+        return current.isAnotherTrack(than: previous)
     }
 }

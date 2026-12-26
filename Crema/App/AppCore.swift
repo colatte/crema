@@ -703,7 +703,8 @@ final class AppCore {
         var candidates: [NowPlayingCandidate] = []
 
         if let paths = MediaRemoteAdapterPaths.inBundle() {
-            let probe = MediaRemoteAdapterProbe(paths: paths)
+            let adapterProbe = MediaRemoteAdapterProbe(paths: paths)
+            let probe = SpacedAvailabilityProbe { await adapterProbe.isAvailable() }
             #if DEBUG
             let adapterDisabled = UserDefaults.standard.bool(forKey: "CremaDisableAdapter")
             #else
