@@ -904,8 +904,8 @@ extension AppCore {
     /// write rule without booting the graph (same reason as the reinstall seams).
     /// The SMAppService error is logged here: the snap-back tells the user it
     /// failed, the log says why — registration failures are a real field scenario
-    /// under self-signed distribution, and the toggle alone cannot distinguish the
-    /// causes.
+    /// whenever the bundle's code identity changes, and the toggle alone cannot
+    /// distinguish the causes.
     ///
     /// The intent, and the build it was recorded under, is written ONLY when the
     /// call did not throw. The build stamp is the discriminator the revocation

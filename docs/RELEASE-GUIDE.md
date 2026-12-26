@@ -17,18 +17,13 @@ and rewrites the appcast — but it **commits nothing and publishes nothing**. Y
 test locally, create the GitHub Release with the assets, and **push the appcast**
 yourself.
 
-> **Signing — the current path is self-signed.** `release.sh` signs with the
-> certificate named in `CREMA_SIGN_IDENTITY`. Today that is a **self-signed**
-> certificate the author creates in Keychain Access (free): it gives a **stable
-> code identity** across versions, so the **Accessibility grant persists** from
-> one release to the next — and Sparkle can **replace the installed app**,
-> because the signer is the same. It does **not** satisfy Gatekeeper (the "open
-> anyway" of the first launch stays) and **cannot** be notarized (Apple only
-> notarizes Developer ID). With no identity at all, the script falls back to
-> **ad-hoc** — good only for a quick local packaging test; it generates **no**
-> appcast and does **not** persist Accessibility. **Developer ID + notarization**
-> wait for the day the author has an Apple Developer account (roadmap, no date).
-> Both paths are described below.
+> **Signing — releases are Developer ID, notarized.** `release.sh` signs with the
+> `Developer ID Application` certificate in the keychain, has Apple notarize the
+> `.dmg` and staples the ticket (§2). The certificate is a **stable code
+> identity**, so the **Accessibility grant persists** from one release to the
+> next. Two other modes exist and never ship: `CREMA_SIGN_IDENTITY=` (set but
+> empty) is **ad-hoc**, a quick local packaging test with no appcast; any other
+> identity is **self-signed** (§3), for a fork with no Apple Developer account.
 
 ---
 
@@ -95,87 +90,16 @@ the step §1 above sends you to when `generate_keys -p` prints nothing.
 
 > **Losing that key ends the update channel, permanently.** Sparkle's documented
 > key-rotation route assumes an installed base that can authenticate an update
-> some other way — a Developer ID anchor Crema does not have, because it ships
-> self-signed. The EdDSA key is therefore the only authentication every copy of
-> Crema in the field will accept. Lose it and every future appcast is rejected by
+> some other way: the same Developer ID certificate on both sides. Copies up to
+> 2.0.1 are self-signed and have no such anchor, and rotating the key for the
+> others is a path nobody has tested here. Lose it and every future appcast is rejected by
 > every installation, with no path back except asking each user to download and
 > re-install by hand. Treat the key as unrecoverable and the backup as the thing
 > that makes that untrue.
 
 ---
 
-## 2. Self-signed signing (the current path)
-
-Today's release path. A **self-signed** certificate gives a code identity that is
-stable across versions — Accessibility persists, and Sparkle accepts replacing
-the installed app because the signer is the same. It does not satisfy Gatekeeper
-(the "open anyway" of the first launch stays) and cannot be notarized; that is
-Developer ID (section 3).
-
-### Create the certificate (once)
-
-- **Keychain Access** → menu _Certificate Assistant → Create a Certificate…_
-- **Name:** `Crema Code Signing` — this exact string becomes the value of
-  `CREMA_SIGN_IDENTITY`. **Identity type:** _Self-Signed Root_.
-  **Certificate type:** _Code Signing_.
-- Tick **"Let me override defaults"** and set the validity to **3650 days**: the
-  365-day default means a new certificate (a new identity!) every year — and a
-  new certificate means users **re-grant** Accessibility **and** Sparkle refuses
-  the swap (different signer). One certificate, reused for every release. Its
-  SHA-256 is published in the README ("Verifying the download"), and
-  `release.sh` refuses to ship under any other, so a new certificate means
-  updating that line in the same release.
-- On the first `codesign`, macOS asks for access to the private key — click
-  **Always Allow**.
-- Confirm it shows up:
-  ```bash
-  security find-identity -v -p codesigning | grep "Crema Code Signing"
-  ```
-  If it is listed as _invalid_, open the certificate in Keychain Access → **Trust**
-  tab → **Code Signing: Always Trust**.
-
-### Run it
-
-```bash
-export CREMA_SIGN_IDENTITY="Crema Code Signing"
-./scripts/release.sh 1.1.1
-```
-
-The script signs with that certificate (including the **nested Sparkle**, see
-§4), **skips notarization** (only `Developer ID Application:` is notarized) and
-**regenerates the appcast**. Out comes a `Crema.dmg` signed with a stable
-identity, a `Crema-1.1.1.dmg` (the enclosure) and a fresh `docs/appcast.xml`.
-
-> **Self-signed carries the hardened runtime only with library validation off**
-> (`Crema-SelfSigned.entitlements`, on the app's own executable). The runtime is
-> what makes dyld ignore `DYLD_*` variables, so no process of the same user can
-> inject code into the process that holds the Accessibility grant. But it also
-> turns on dyld's _library validation_, which demands a **real and matching Team
-> ID** between the process and every non-platform library, and a self-signed
-> certificate **has no Team**: with validation on, the app **crashes at launch**
-> loading `Sparkle.framework` ("mapping process and mapped file (non-platform)
-> have different Team IDs"), even with every component signed by the same
-> identity and `codesign --verify --deep --strict` green (verify checks
-> integrity, not load policy). Both halves are measured
-> (docs/DECISIONS.md: self-signed-runtime-without-library-validation). `release.sh` also validates the **identity
-> consistency** of every nested Mach-O and runs a **launch smoke** (installs from
-> the dmg and requires the process to stay alive for 5 s) in every mode — an
-> unlaunchable dmg never goes green again.
-
-What does **not** change for the user: Gatekeeper still asks for **"open
-anyway"** on the first launch (the **First launch** section of the README stays
-as it is). What **improves**: Accessibility **persists** across releases, and
-**auto-update** works.
-
----
-
-## 3. Developer ID signing + notarization (future)
-
-The real distribution path, for **if and when the author has an Apple Developer
-account** (roadmap). `release.sh` is already ready: signing is a matter of
-setting `CREMA_SIGN_IDENTITY` to any identity, and **notarization** only fires
-when that identity is a `Developer ID Application:`. The checklist below is
-waiting for that day.
+## 2. Developer ID signing + notarization (what ships)
 
 ### Why (and the hardened-runtime crux)
 
@@ -198,50 +122,54 @@ discarded). That gives the cleanest notarization possible.
 > **before** sealing the framework (see §4). Without that, notarization fails on
 > nested code.
 
-### Checklist — for the day the Apple Developer account exists (once)
+### Set up a machine (once)
 
-- [ ] **"Developer ID Application" certificate.** In Xcode: _Settings → Accounts
-      → (your account) → Manage Certificates → + → Developer ID Application_ (or
-      through developer.apple.com → Certificates). Confirm it appears:
-      ```bash
-      security find-identity -v -p codesigning
-      # must list: "Developer ID Application: Your Name (TEAMID)"
-      ```
-- [ ] **Notarization credential** — one of the two:
-      - **App-specific password**: appleid.apple.com → Sign-In & Security →
-        App-Specific Passwords → generate one for notarytool. Keep the Team ID
-        handy (10 characters, at developer.apple.com → Membership).
-      - **API key** (App Store Connect → Users and Access → Integrations → Keys):
-        downloads a `.p8` key file plus a Key ID and an Issuer ID. The `.p8` is a
-        secret and never belongs in the repository — the `.gitignore` already
-        covers that shape.
-- [ ] **notarytool keychain profile** (stores the credential in the keychain,
-      out of the script). With an app-specific password:
-      ```bash
-      xcrun notarytool store-credentials "CremaNotary" \
-        --apple-id "your-apple-id@example.com" \
-        --team-id "TEAMID" \
-        --password "the-app-specific-password"
-      ```
-      Or with an API key:
-      ```bash
-      xcrun notarytool store-credentials "CremaNotary" \
-        --key "/path/to/your-api-key.p8" --key-id "KEYID" --issuer "ISSUER-UUID"
-      ```
-      `CremaNotary` is the name the script expects (`CREMA_NOTARY_PROFILE`).
+- **"Developer ID Application" certificate.** Restore it from the `.p12` backup by
+  double-clicking the file (*login* keychain). Apple keeps no copy of the private
+  key. To issue a new one: Keychain Access → _Certificate Assistant → Request a
+  Certificate From a Certificate Authority…_ (saved to disk), then upload that
+  file at developer.apple.com → Certificates → + → _Developer ID Application_ →
+  _G2 Sub-CA_. Only the team's Account Holder can. Confirm it shows up:
+  ```bash
+  security find-identity -v -p codesigning | grep "Developer ID Application"
+  ```
+  Keep exactly one in the keychain: `release.sh` selects it by that prefix, and
+  `codesign` aborts as ambiguous when two match.
+- **Notarization credential.** An app-specific password (account.apple.com →
+  Sign-In & Security → App-Specific Passwords), stored in the keychain under the
+  name the script expects (`CREMA_NOTARY_PROFILE` overrides it). The command asks
+  for the password; never pass it as an argument, which leaves it in the shell
+  history:
+  ```bash
+  xcrun notarytool store-credentials CremaNotary --apple-id "your-apple-id" --team-id "TEAMID"
+  xcrun notarytool history --keychain-profile CremaNotary   # no error = it works
+  ```
 
-### Running in Developer ID mode
+### When the certificate changes
+
+The certificate in use expires in **January 2028**. What it signed with a
+timestamp stays valid; a new release needs a new certificate. Its SHA-256 is
+published in the README ("Verifying the download") and `release.sh` refuses to
+ship under any other, so update that line in the same release.
+
+Sparkle accepts an update signed by another certificate as long as the EdDSA key
+is the same (docs/DECISIONS.md: the-update-crosses-a-certificate), so never change
+both in one release. macOS is stricter: when the code identity changes, users have to
+grant **Accessibility** again and turn **launch at login** back on
+(docs/DECISIONS.md: login-item-intent). Crema does not ask by itself: its menu warns
+about both. Say so in that release's notes.
+
+### Run it
 
 ```bash
-export CREMA_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
-# CREMA_NOTARY_PROFILE=CremaNotary is already the default
 ./scripts/release.sh 1.1.1
 ```
 
 The script then: builds Release (stamping the version) → signs inside out
 (nested Sparkle → the adapter's two vendored Mach-Os → the app) with **hardened
-runtime + `Crema.entitlements` + timestamp** and your Developer ID → packages
-`Crema.dmg` → **notarizes** the dmg (`notarytool submit --wait`) → **staples** it
+runtime + `Crema.entitlements` + timestamp** → packages
+`Crema.dmg` → **signs** the dmg too (Gatekeeper refuses an unsigned one even when
+notarized) → **notarizes** it (`notarytool submit --wait`) → **staples** it
 → asks Gatekeeper (`spctl --assess`) and **aborts** unless it accepts the dmg
 → runs the **launch smoke** (installs from the dmg into a temp dir and launches,
 as in every mode) → regenerates the appcast **over the already-stapled dmg** (the
@@ -256,13 +184,52 @@ spctl --assess --type open --verbose /path/to/Crema.dmg   # "accepted"
 xcrun stapler validate /path/to/Crema.dmg
 ```
 
-### Ad-hoc fallback (no identity at all)
+---
 
-Without `CREMA_SIGN_IDENTITY` the script signs **ad-hoc**, does **not** re-sign
-the nested Sparkle and does **not** generate an appcast. It is only good for a
-quick local packaging test: Accessibility works for that specific build, but it
-does not persist across versions and Gatekeeper still asks for "open anyway".
-For a release, use self-signed (§2).
+## 3. The modes that never ship
+
+### Self-signed
+
+For a fork with no Apple Developer account. It gives a stable code identity, but
+Gatekeeper refuses the app at first launch (System Settings → Privacy & Security →
+**Open Anyway**) and Apple does not notarize it.
+
+- **Keychain Access** → _Certificate Assistant → Create a Certificate…_, type
+  _Self-Signed Root_ / _Code Signing_, with **"Let me override defaults"** and a
+  validity of **3650 days**: the default 365 means a new identity every year.
+- If `security find-identity -v -p codesigning` lists it as invalid, open the
+  certificate → **Trust** → **Code Signing: Always Trust**.
+- The README must publish that certificate's SHA-256, or `release.sh` stops.
+
+```bash
+CREMA_SIGN_IDENTITY="Your Certificate Name" ./scripts/release.sh 1.1.1
+```
+
+> **Self-signed carries the hardened runtime only with library validation off**
+> (`Crema-SelfSigned.entitlements`, on the app's own executable). The runtime is
+> what makes dyld ignore `DYLD_*` variables, so no process of the same user can
+> inject code into the process that holds the Accessibility grant. But it also
+> turns on dyld's _library validation_, which demands a **real and matching Team
+> ID** between the process and every non-platform library, and a self-signed
+> certificate **has no Team**: with validation on, the app **crashes at launch**
+> loading `Sparkle.framework` ("mapping process and mapped file (non-platform)
+> have different Team IDs"), even with every component signed by the same
+> identity and `codesign --verify --deep --strict` green (verify checks
+> integrity, not load policy). Both halves are measured
+> (docs/DECISIONS.md: self-signed-runtime-without-library-validation). `release.sh` also validates the **identity
+> consistency** of every nested Mach-O and runs a **launch smoke** (installs from
+> the dmg and requires the process to stay alive for 5 s) in every mode — an
+> unlaunchable dmg never goes green again.
+
+### Ad-hoc
+
+```bash
+CREMA_SIGN_IDENTITY= ./scripts/release.sh 1.1.1
+```
+
+Does **not** re-sign the nested Sparkle and does **not** generate an appcast. It
+is only good for a quick local packaging test: Accessibility works for that
+specific build and does not persist, and Gatekeeper asks for "Open Anyway".
 
 ---
 
@@ -309,7 +276,7 @@ Context for the ritual in §5, and for diagnosing problems.
    pin the layout of **Sparkle 2.9.4** (`Versions/Current` → `B`); if Sparkle is
    updated, re-derive them from the built framework.
 
-3. **Appcast.** After packaging (and notarizing, on Developer ID), the script
+3. **Appcast.** After packaging and notarizing, the script
    copies `Crema.dmg` into a staging folder as `Crema-<version>.dmg` (the release
    notes are staged beside it as `Crema-<version>.html` — that file becomes the
    Sparkle update panel's description) and runs `generate_appcast` with
@@ -341,7 +308,6 @@ create-dmg uses the Finder to position the icons. Example with `1.1.1`.
 ### 5.1 Build, sign and package
 
 ```bash
-export CREMA_SIGN_IDENTITY="Crema Code Signing"   # self-signed (§2); or Developer ID (§3)
 ./scripts/release.sh 1.1.1
 ```
 
@@ -408,23 +374,21 @@ And `docs/appcast.xml` was **rewritten** (still **not** committed).
 You are the first to validate exactly the flow the user will go through.
 
 1. **Mount and install.** `open Crema.dmg` → drag **Crema** to Applications.
-2. **First open → the warning is expected.** The app is signed (self-signed) but
-   Gatekeeper does not recognize the certificate, so it warns about an
-   "unidentified developer".
-3. **"Open anyway"**, as the README instructs — System Settings → Privacy &
-   Security → **"Open Anyway"** is the built-in way the README leads with; the
-   Terminal path is its fallback for when the button does not appear (some
-   managed or non-admin accounts):
+2. **First open → no "unidentified developer" warning.** A dmg built here carries no
+   quarantine, so opening it proves nothing about a download. Mark the copy the
+   way a browser would, then open it: macOS may ask once whether to open an app
+   from the internet, and must not refuse it.
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Crema.app
+   xattr -w com.apple.quarantine "0081;00000000;Safari;" /Applications/Crema.app
+   spctl --assess --type execute --verbose /Applications/Crema.app   # accepted, source=Notarized Developer ID
    ```
+3. **After a certificate change** (§2), test on a Mac that has the previous version:
+   the menu warns about launch at login, and Accessibility has to be granted again.
 4. **Confirm it works.** Icon in the **menu bar** (not the Dock); play something
    → **now playing** near the notch; a **volume** key → the **volume HUD** (works
    without Accessibility — Core Audio); grant **Accessibility** and confirm the
    media keys; only then a **brightness** key → the **brightness HUD** (it depends
    on the event tap, which needs the permission).
-
-If any step of "open anyway" does not match the README, fix the README **now**.
 
 > To test the "first launch" from scratch again: `rm -rf /Applications/Crema.app`
 > and reinstall from the dmg.
@@ -547,13 +511,13 @@ curl -fsSIL https://github.com/colatte/crema/releases/download/v1.1.1/Crema-1.1.
 curl -fsSIL https://github.com/colatte/crema/releases/latest/download/Crema.dmg | head -1
 ```
 
-**Mandatory before the first release with an identity** (self-signed or Developer
-ID): run the **E2E script** (§6) once, to watch Sparkle find, download, validate
+**Mandatory before a release that changes the signing certificate or Sparkle's
+version**: run the **E2E script** (§6) once, to watch Sparkle find, download, validate
 and install end to end. The branch with an identity — Sparkle's nested re-signing
 (§4.2) and the `codesign --verify --deep --strict` over the result — is **not**
 covered by any unit test and is only exercised in a genuinely signed build; the
 E2E is the runtime proof that the signing order and the Sparkle 2.9.4 layout are
-right. On later releases it becomes recommended.
+right. On other releases it is recommended.
 
 ---
 
@@ -577,10 +541,16 @@ exist (`git tag -l` — the gate ABORTS on an existing tag, so re-building a rea
 released version like `1.1.0` is refused), and skip the test suite: these builds
 are scaffolding, and the gate's full-suite run is minutes you pay twice.
 
+The gate also wants the project's `MARKETING_VERSION` to be the version being
+built, in a clean tree, so each build starts from a commit on a throwaway branch
+that is never pushed:
+
 ```bash
-export CREMA_SIGN_IDENTITY="Crema Code Signing"
+git checkout -b scratch/e2e
+sed -i '' 's/MARKETING_VERSION = .*;/MARKETING_VERSION = 1.90.0;/' Crema.xcodeproj/project.pbxproj
+git commit -am "scratch 1.90.0"
 CREMA_SKIP_TESTS=1 ./scripts/release.sh 1.90.0   # CFBundleVersion 19000
-open Crema.dmg                        # install into /Applications, "open anyway"
+open Crema.dmg                        # install into /Applications
 git checkout -- docs/appcast.xml      # the run rewrote the tracked feed; the
                                       # next run's clean-tree gate refuses a
                                       # dirty tree, so restore it NOW
@@ -592,13 +562,17 @@ bake a feed URL in, so there is no orphaned installed base pointing at the old
 Pages site, and nothing older can check any feed.)
 
 What matters: the **old** one has a **lower** `CFBundleVersion` than the new one,
-and **both** are signed with the **same** `CREMA_SIGN_IDENTITY` (Sparkle refuses
-to swap for a different signer).
+and **both** carry the same EdDSA key. The signing certificate may differ: to
+rehearse a certificate change, build the old side with the old one: set
+`CREMA_SIGN_IDENTITY` to its name for that run, and put its SHA-256 in the README's
+"Verifying the download" in the scratch commit, or the script stops. Restore the
+README's line in the next scratch commit.
 
 ### 6.2 Build the "new" build and generate a STAGING appcast (localhost)
 
 ```bash
-export CREMA_SIGN_IDENTITY="Crema Code Signing"
+sed -i '' 's/MARKETING_VERSION = .*;/MARKETING_VERSION = 1.90.1;/' Crema.xcodeproj/project.pbxproj
+git commit -am "scratch 1.90.1"
 CREMA_SKIP_TESTS=1 ./scripts/release.sh 1.90.1   # CFBundleVersion 19001 > 19000
 git checkout -- docs/appcast.xml      # same restore as §6.1 — this feed was
                                       # generated for a version that will never
@@ -684,9 +658,7 @@ EdDSA**, install and **relaunch** the app.
   never gets this far: `release.sh` **aborts** before publishing (a feed with no
   `sparkle:edSignature` / `does not match the app's SUPublicEDKey`, see §5.1).
 - **Update downloads but does not install / "the installer could not be
-  validated".** Different signers between old and new. Rebuild **both** with the
-  same `CREMA_SIGN_IDENTITY`. Also check that the **nested Sparkle** was re-signed
-  (§4.2) — an XPC service or Autoupdate still carrying `org.sparkle-project`'s
+  validated".** Check that the **nested Sparkle** was re-signed (§4.2) — an XPC service or Autoupdate still carrying `org.sparkle-project`'s
   ad-hoc signature makes the installer fail.
 - **404 on download.** The staging `--download-url-prefix` does not match what
   `python3 -m http.server` serves. The dmg's name in the folder has to be exactly
@@ -701,6 +673,7 @@ defaults delete com.colatte.crema SUFeedURL      # back to the Info.plist SUFeed
 rm -rf /tmp/crema-e2e
 git checkout -- docs/appcast.xml                 # no-op if §6.1/§6.2 already restored it;
                                                  # a scratch feed must never reach a commit
+git checkout - && git branch -D scratch/e2e      # back to the branch §6.1 started from
 ```
 
 > Do not forget the `defaults delete`: while the override exists, the installed
@@ -776,9 +749,7 @@ backlight their own HUDs that can optionally replace the system's.</p>
 <p><strong>Requirements:</strong> macOS 14 (Sonoma) or later · Apple Silicon or Intel.</p>
 
 <p><strong>Install:</strong> download <code>Crema.dmg</code> below, open it, and drag
-Crema into Applications. Crema isn't notarized by Apple, so the first launch needs
-one extra step — see <a href="https://github.com/colatte/crema#first-launch">First
-launch</a> in the README.</p>
+Crema into Applications.</p>
 
 <p>Free and open source under GPL-3.0.</p>
 ```
@@ -793,7 +764,6 @@ Release body only (§5.3).
 
 ```bash
 # before: a commit setting MARKETING_VERSION = X.Y.Z in the project (the gate checks it)
-export CREMA_SIGN_IDENTITY="Crema Code Signing"
 ./scripts/release.sh X.Y.Z                       # build, stamp, sign (Sparkle incl.), package, regenerate appcast
 open Crema.dmg                                    # local test (§5.2)
 gh release create vX.Y.Z Crema.dmg Crema-X.Y.Z.dmg \
@@ -811,16 +781,3 @@ for i in $(seq 1 20); do
 done
 gh pr create --base dev --head main --title "Merge main into dev after X.Y.Z" --body "…" && gh pr checks --watch && gh pr merge --merge
 ```
-
-If the app is ever signed with Developer ID and notarized, review §3, the signing
-part of `scripts/release.sh` **and** the README's "First launch" section together.
-
-> **On the Developer ID day — EVERY user's login item will be invalidated.** The
-> bundle's identity changes, and macOS revokes the Background Task Management
-> registration of every installation (measured on hardware on this machine: the
-> signature swap took Accessibility, Media and the login item down with it). The
-> app covers that by warning in the menu bar with one click to re-enable
-> (docs/DECISIONS.md: login-item-intent) — but it is worth saying in the release
-> notes, and worth checking on your own Mac after installing: Crema has to come up
-> in the same batch as Dock/Finder on the next boot
-> (`ps -o comm,lstart -p $(pgrep -x Crema)`).

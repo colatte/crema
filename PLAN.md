@@ -45,12 +45,12 @@ Depends on: Phase 1 not at all. The neighbour's `get` reads brightness through t
 
 ## Phase 3 (optional) — Notarized distribution
 
-Objective: SPEC's criterion for notarized distribution (SPEC.md, "Notarized distribution").
-Depends on: an Apple Developer account existing. The script path is written; nothing in the code changes.
+Objective: SPEC's Distribution line holds for what users download (SPEC.md, "Distribution").
+Depends on: the first release cut with the Developer ID certificate.
 
 - [ ] T8.5 — Signing and notarization · module: docs
-  - Verification: no unit test — SPEC's criterion, checked on the release machine.
-  - Acceptance: that criterion passes, and docs/RELEASE-GUIDE.md's Developer ID path is the one release.sh takes by default.
+  - Verification: no unit test — a copy downloaded from GitHub with a browser, opened on a Mac.
+  - Acceptance: that copy opens with no "unidentified developer" warning, and 2.0.1 updates itself to that release.
 
 ## Phase 4 — A Tahoe-native icon
 
