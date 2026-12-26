@@ -4,44 +4,40 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Crema</title>
         <item>
-            <title>2.0.2</title>
-            <pubDate>Fri, 25 Dec 2026 22:14:50 -0400</pubDate>
-            <sparkle:version>20002</sparkle:version>
-            <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+            <title>2.0.3</title>
+            <pubDate>Fri, 25 Dec 2026 22:47:18 -0400</pubDate>
+            <sparkle:version>20003</sparkle:version>
+            <sparkle:shortVersionString>2.0.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h2>Crema 2.0.2</h2>
+            <description><![CDATA[<h2>Crema 2.0.3</h2>
 
-<p>Crema is now notarized by Apple, so a fresh install opens without the
-"unidentified developer" warning.</p>
+<p>On macOS 27.3, the permission for the volume and brightness keys has a new name
+and a new screen. Crema now shows you what to click there.</p>
 
-<h3>Once, after this update</h3>
-<p>This version is signed with a new certificate, and macOS treats that as a
-different app. If you use these, set them again:</p>
+<h3>What's new</h3>
 <ul>
-  <li><strong>Accessibility.</strong> In System Settings → Privacy &amp; Security →
-      Accessibility, remove Crema from the list. Then open Crema's menu, choose
-      <strong>Grant Accessibility Access…</strong> and allow it. Until then the
-      media keys and the brightness indicator don't work; what's playing and the
-      volume indicator do.</li>
-  <li><strong>Launch at login.</strong> Crema's menu says so if macOS turned it
-      off, with one click to turn it back on.</li>
+  <li>When you allow the volume and brightness keys, the welcome tour and Settings
+      show the three clicks as pictures.</li>
+  <li>You don't need to give Crema control of your Mac. On macOS 27.3 and later,
+      choosing a single app, like Calculator, is enough.</li>
 </ul>
-<p>Later updates keep both.</p>
 
-<h3>Fixed</h3>
-<ul>
-  <li>A wrong track could keep coming back when macOS refused to say what was
-      playing. Crema now waits longer between attempts.</li>
-</ul>
+<h3>If the brightness keys stopped working after 2.0.2</h3>
+<p>That version changed Crema's certificate, so macOS asks for the permission
+again, once. In System Settings → Privacy &amp; Security, remove Crema from the
+pane that lists it: System &amp; App Protection Override from macOS 27.3, Device
+Control and Data Access on 27.0 to 27.2, Accessibility up to macOS 26. Then open
+Crema's menu and choose <strong>Allow Volume and Brightness Keys…</strong>. If you
+already did this, there is nothing to do.</p>
 
 <p><strong>Requirements:</strong> macOS 14 (Sonoma) or later · Apple Silicon or Intel.</p>
 
 <p>Free and open source under GPL-3.0.</p>
 ]]></description>
-            <enclosure url="https://github.com/colatte/crema/releases/download/v2.0.2/Crema-2.0.2.dmg" length="4305359" type="application/octet-stream" sparkle:edSignature="PzlPz36pPLHImYUw5EoFEVEtaXNMCmxj7pszDgHM43YflljzwWliQCOpJTevayc3EY8Qs4Qo/dd4Z9SNUve/Dw=="></enclosure>
+            <enclosure url="https://github.com/colatte/crema/releases/download/v2.0.3/Crema-2.0.3.dmg" length="4333160" type="application/octet-stream" sparkle:edSignature="kym1+WXivvYp7uUS0ttbuSwWGdYa/qOcUqwmjbCxPWyCyeXMISCJAb4v8S1X8FtCys2B41ZlEMFBKWCd3iwcAw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 33BTHiVZ9cOh19hko6gwMdMlH1cSMMpqCRyXHKVDxR9SErPzCmNqjryLpVieSg3+joi++EYvE/WOcdkXDPj8BA==
-length: 2224
+edSignature: PNn4ejgigx9oK3+z5B+Yd8URA5iETltQe1bSChje2oY0V0sO1BprxV1gOwStFkfKwPnGBBYGiGacvM60ZDBXDA==
+length: 2210
 -->
