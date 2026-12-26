@@ -350,7 +350,7 @@ DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 for py in y0..<y1 { tone.append((x0..<x1).map { luminance(rep.colorAt(x: $0, y: py)!.usingColorSpace(.sRGB)!) }) }
                 // The ink is the strokes' solid core; what it is read against is
                 // the ground between the letters, which the shade has darkened.
-                let sorted = tone.flatMap { $0 }.sorted()
+                let sorted = tone.flatMap(\.self).sorted()
                 let ink = sorted[sorted.count * 98 / 100]
                 let ground = sorted[sorted.count * 35 / 100]
                 said += String(format: ", %@ %.2f:1", name, (ink + 0.05) / (ground + 0.05))
