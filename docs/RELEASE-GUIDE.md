@@ -273,7 +273,7 @@ Context for the ritual in §5, and for diagnosing problems.
    signature), and finally the app. The gate is the
    `codesign --verify --deep --strict` that already existed. **Only on the branch
    with an identity** (ad-hoc does not touch Sparkle). The paths in the script
-   pin the layout of **Sparkle 2.9.4** (`Versions/Current` → `B`); if Sparkle is
+   pin the layout of **Sparkle 2.11.1** (`Versions/Current` → `B`); if Sparkle is
    updated, re-derive them from the built framework.
 
 3. **Appcast.** After packaging and notarizing, the script
@@ -516,7 +516,7 @@ version**: run the **E2E script** (§6) once, to watch Sparkle find, download, v
 and install end to end. The branch with an identity — Sparkle's nested re-signing
 (§4.2) and the `codesign --verify --deep --strict` over the result — is **not**
 covered by any unit test and is only exercised in a genuinely signed build; the
-E2E is the runtime proof that the signing order and the Sparkle 2.9.4 layout are
+E2E is the runtime proof that the signing order and the Sparkle 2.11.1 layout are
 right. On other releases it is recommended.
 
 ---
