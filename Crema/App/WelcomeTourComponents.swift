@@ -22,6 +22,27 @@ struct TourStepLayout<Hero: View, Content: View>: View {
     }
 }
 
+/// The permission step once the person has asked: the pictures of what to click
+/// are the hero, as the style tiles are in their step.
+struct TourGrantStepsLayout: View {
+    let openSettings: () -> Void
+
+    var body: some View {
+        TourStepLayout(
+            title: String(localized: "permission.steps.title", defaultValue: "Now, in System Settings"),
+            hero: { EmptyView() },
+            content: {
+                PermissionSteps(tileWidth: 148)
+                Button(String(localized: "onboarding.openSettings", defaultValue: "Open System Settings…")) {
+                    openSettings()
+                }
+                .controlSize(.large)
+                .padding(.top, 6)
+            }
+        )
+    }
+}
+
 /// Where the reader is, as dots: the count is what matters at a glance, and the
 /// sentence is still there for VoiceOver.
 struct TourStepDots: View {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SystemHUDSettingsView: View {
     let core: AppCore
+    @State private var askedForGrant = false
     @AppStorage(Preferences.suppressesNativeOSDKey) private var suppress = false
 
     var body: some View {
@@ -21,9 +22,13 @@ struct SystemHUDSettingsView: View {
                     // button that already exists. Same button, same key.
                     Button(String(
                         localized: "settings.permissions.grant",
-                        defaultValue: "Grant Accessibility Access…"
+                        defaultValue: "Allow Volume and Brightness Keys…"
                     )) {
+                        askedForGrant = true
                         core.requestAccessibilityAccess()
+                    }
+                    if askedForGrant, PermissionPane.current.needsSteps {
+                        PermissionSteps()
                     }
                 }
             } footer: {
