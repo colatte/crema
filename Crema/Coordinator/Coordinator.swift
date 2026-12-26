@@ -234,6 +234,7 @@ final class Coordinator {
     /// videos surface the now-playing for every feed scroll. The Settings
     /// "include browsers" toggle flips this live (setIgnoresBrowserMedia).
     @ObservationIgnored private var ignoresBrowserMedia: Bool
+    @ObservationIgnored private let defaultBrowserSource: (any DefaultBrowserSource)?
     /// Whether media events surface an appearance on their own. Off is quiet
     /// mode: the surface only appears via click-invoke or hover. Flipped live
     /// by the Settings "reactive" toggle (setReactiveNowPlaying).
@@ -329,6 +330,7 @@ final class Coordinator {
         keyboardBrightnessController: any KeyboardBrightnessController,
         externalScreenBrightnessController: (any ScreenBrightnessController)? = nil,
         volumeReading: (any VolumeReading)? = nil,
+        defaultBrowserSource: (any DefaultBrowserSource)? = nil,
         clock: any SleepClock = ContinuousSleepClock(),
         hudRevertDelay: Double = Coordinator.defaultHUDRevertDelay,
         nowPlayingLinger: Double = Coordinator.defaultNowPlayingLinger,
@@ -348,6 +350,7 @@ final class Coordinator {
         self.keyboardBrightnessController = keyboardBrightnessController
         self.externalScreenBrightnessController = externalScreenBrightnessController
         self.volumeReading = volumeReading
+        self.defaultBrowserSource = defaultBrowserSource
         self.clock = clock
         self.hudRevertDelay = hudRevertDelay
         self.nowPlayingLinger = nowPlayingLinger
@@ -370,9 +373,13 @@ final class Coordinator {
     func setIgnoresBrowserMedia(_ ignores: Bool) {
         guard ignores != ignoresBrowserMedia else { return }
         ignoresBrowserMedia = ignores
-        if ignores, let current = nowPlaying, MediaSourceFilter.isBrowser(current.sourceBundleID) {
+        if ignores, let current = nowPlaying, isFromBrowser(current) {
             discardActiveMedia()
         }
+    }
+
+    private func isFromBrowser(_ media: NowPlaying) -> Bool {
+        MediaSourceFilter.isBrowser(media.sourceBundleID) { defaultBrowserSource?.bundleID() }
     }
 
     /// Quiet vs reactive. Flipping it never touches what is already on screen —
@@ -861,7 +868,7 @@ final class Coordinator {
         // ghost whose controls command the wrong app. A browser stealing the
         // system's now-playing focus from a real player reads as that player
         // having stopped — the next real-player event re-earns everything.
-        if ignoresBrowserMedia, MediaSourceFilter.isBrowser(update.sourceBundleID) {
+        if ignoresBrowserMedia, isFromBrowser(update) {
             discardActiveMedia()
             return
         }
