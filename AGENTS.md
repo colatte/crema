@@ -139,7 +139,7 @@ design/           # icon/badge sources; outputs (AppIcon.icon) never by hand
 - G11 — An older signed feed can be served again and freeze clients there.
 - G12 — No sender identity on BetterDisplay's channel: readings can be forged.
 - G13 — The vendored adapter's binaries were never compared with a rebuild.
-- G14 — Whoever can write Crema.app swaps the adapter or a library in it.
+- G14 — Whoever can write Crema.app swaps the adapter it starts.
 - G16 — Two hover hypotheses and two motion constants await a hardware probe.
 - G17 — Private brightness casts check presence, not signature; probe 2 checks.
 - G18 — Now playing needs `/usr/bin/perl`, which Apple says will leave macOS.

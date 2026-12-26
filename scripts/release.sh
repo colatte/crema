@@ -454,7 +454,8 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
 
     # The leaf certificate's SHA-256, for the Release body: a first install happens outside
     # Sparkle, so the EdDSA signature does not protect it, and Gatekeeper accepts any
-    # developer's notarized app, not only this one. Published beside the DMG's digest, it is what a person can check by hand.
+    # developer's notarized app, not only this one. Published beside the DMG's digest, it is
+    # what a person can check by hand.
     codesign -d --extract-certificates="$BUILD_DIR/signing-cert" "$APP" >/dev/null 2>&1 \
         || fail "could not extract the signing certificate from $APP_NAME"
     CERT_SHA256="$(shasum -a 256 "$BUILD_DIR/signing-cert0" | cut -d' ' -f1)"
@@ -471,7 +472,7 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
         info "Signed self-signed (hardened runtime on the app, library validation off, no timestamp)."
     fi
 else
-    info "Ad-hoc signing $APP_NAME (CREMA_SIGN_IDENTITY unset — local/testing build)."
+    info "Ad-hoc signing $APP_NAME (CREMA_SIGN_IDENTITY is empty — local/testing build)."
     # --deep is fine for ad-hoc: no entitlements to mis-apply. The grant does not
     # survive rebuilds and Gatekeeper still prompts. No hardened runtime here: an
     # ad-hoc signature has no Team ID and this path applies no entitlements, so
@@ -517,6 +518,13 @@ fi
 # 4. Notarize + staple (Developer ID only)
 
 if [[ "$SIGN_IDENTITY" == "Developer ID Application"* ]]; then
+    # The .dmg needs a signature of its own: Apple notarizes an unsigned one and stapler
+    # accepts it, but the Gatekeeper check below then refuses it ("no usable signature").
+    # Signed before submitting, since signing changes the bytes the ticket is issued for.
+    step "Signing $DMG_NAME"
+    codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG_OUT" || fail "codesign failed on $DMG_NAME"
+    codesign --verify --strict "$DMG_OUT" || fail "signature did not verify on $DMG_NAME"
+
     # Notarize then staple the .dmg. The app copied to /Applications is notarized but
     # not stapled, so its first launch uses the online Gatekeeper check.
     # notarytool submit --wait exits 0 even when Invalid, so success = grep "status: Accepted".
@@ -822,6 +830,6 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
     info "4. Confirm it is live and points at this release:"
     info "   curl -fsS https://colatte.github.io/crema/appcast.xml | grep -E 'sparkle:version|Crema-$VERSION\\.dmg'"
 else
-    printf '\n%sNote%s — ad-hoc test build: no appcast, no enclosure (set CREMA_SIGN_IDENTITY for a real release).\n' "$BOLD" "$RESET"
+    printf '\n%sNote%s — ad-hoc test build: no appcast, no enclosure (leave CREMA_SIGN_IDENTITY unset for a real release).\n' "$BOLD" "$RESET"
     info "open \"$DMG_OUT\"   → drag Crema into Applications, confirm it launches."
 fi

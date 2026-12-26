@@ -156,7 +156,8 @@ Sparkle accepts an update signed by another certificate as long as the EdDSA key
 is the same (docs/DECISIONS.md: the-update-crosses-a-certificate), so never change
 both in one release. macOS is stricter: when the code identity changes, users have to
 grant **Accessibility** again and turn **launch at login** back on
-(docs/DECISIONS.md: login-item-intent). Say so in that release's notes.
+(docs/DECISIONS.md: login-item-intent). Crema does not ask by itself: its menu warns
+about both. Say so in that release's notes.
 
 ### Run it
 
@@ -167,7 +168,8 @@ grant **Accessibility** again and turn **launch at login** back on
 The script then: builds Release (stamping the version) → signs inside out
 (nested Sparkle → the adapter's two vendored Mach-Os → the app) with **hardened
 runtime + `Crema.entitlements` + timestamp** → packages
-`Crema.dmg` → **notarizes** the dmg (`notarytool submit --wait`) → **staples** it
+`Crema.dmg` → **signs** the dmg too (Gatekeeper refuses an unsigned one even when
+notarized) → **notarizes** it (`notarytool submit --wait`) → **staples** it
 → asks Gatekeeper (`spctl --assess`) and **aborts** unless it accepts the dmg
 → runs the **launch smoke** (installs from the dmg into a temp dir and launches,
 as in every mode) → regenerates the appcast **over the already-stapled dmg** (the
@@ -539,7 +541,14 @@ exist (`git tag -l` — the gate ABORTS on an existing tag, so re-building a rea
 released version like `1.1.0` is refused), and skip the test suite: these builds
 are scaffolding, and the gate's full-suite run is minutes you pay twice.
 
+The gate also wants the project's `MARKETING_VERSION` to be the version being
+built, in a clean tree, so each build starts from a commit on a throwaway branch
+that is never pushed:
+
 ```bash
+git checkout -b scratch/e2e
+sed -i '' 's/MARKETING_VERSION = .*;/MARKETING_VERSION = 1.90.0;/' Crema.xcodeproj/project.pbxproj
+git commit -am "scratch 1.90.0"
 CREMA_SKIP_TESTS=1 ./scripts/release.sh 1.90.0   # CFBundleVersion 19000
 open Crema.dmg                        # install into /Applications
 git checkout -- docs/appcast.xml      # the run rewrote the tracked feed; the
@@ -554,12 +563,16 @@ Pages site, and nothing older can check any feed.)
 
 What matters: the **old** one has a **lower** `CFBundleVersion` than the new one,
 and **both** carry the same EdDSA key. The signing certificate may differ: to
-rehearse a certificate change, build the old side with the old one
-(`CREMA_SIGN_IDENTITY`).
+rehearse a certificate change, build the old side with the old one: set
+`CREMA_SIGN_IDENTITY` to its name for that run, and put its SHA-256 in the README's
+"Verifying the download" in the scratch commit, or the script stops. Restore the
+README's line in the next scratch commit.
 
 ### 6.2 Build the "new" build and generate a STAGING appcast (localhost)
 
 ```bash
+sed -i '' 's/MARKETING_VERSION = .*;/MARKETING_VERSION = 1.90.1;/' Crema.xcodeproj/project.pbxproj
+git commit -am "scratch 1.90.1"
 CREMA_SKIP_TESTS=1 ./scripts/release.sh 1.90.1   # CFBundleVersion 19001 > 19000
 git checkout -- docs/appcast.xml      # same restore as §6.1 — this feed was
                                       # generated for a version that will never
@@ -660,6 +673,7 @@ defaults delete com.colatte.crema SUFeedURL      # back to the Info.plist SUFeed
 rm -rf /tmp/crema-e2e
 git checkout -- docs/appcast.xml                 # no-op if §6.1/§6.2 already restored it;
                                                  # a scratch feed must never reach a commit
+git checkout - && git branch -D scratch/e2e      # back to the branch §6.1 started from
 ```
 
 > Do not forget the `defaults delete`: while the override exists, the installed
