@@ -6,6 +6,7 @@ import Testing
 /// mapping, the fill it draws when there is no length to draw, the shape its
 /// labels hold, when it counts as a live control — and the look it shares with
 /// the HUD bar.
+@MainActor
 struct ScrubberTrackTests {
 
     private let ltr = LayoutDirection.leftToRight

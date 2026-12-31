@@ -161,9 +161,10 @@ it fails to, point it at a full Xcode rather than the Command Line Tools:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swiftlint
 ```
 
-Compiler warnings are not gated: no build setting turns them into errors and CI
-does not count them. A concurrency-isolation warning in app code is fixed when
-it is seen, in the change that sees it.
+Compiler warnings are errors, in the app and in the tests
+(`SWIFT_TREAT_WARNINGS_AS_ERRORS`), so a warning is fixed in the change that
+brings it. A newer Xcode can warn about code that was clean: the version that
+decides is the one [`ci.yml`](.github/workflows/ci.yml) pins.
 
 ## Third-party code
 
