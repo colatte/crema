@@ -35,6 +35,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No step here talks to git again, so the token is not left on the
+          # runner for the code under test to read.
+          persist-credentials: false
 
       - name: Select Xcode
         # Swift Testing (@Test / #expect) requires Xcode 16+. The app's
