@@ -71,6 +71,9 @@ sequence is docs/RELEASE-GUIDE.md §5.4.
 - **No secrets, no variables.** The signing identity and the EdDSA key live on
   the release machine (docs/RELEASE-GUIDE.md §1), never in Actions.
 
+**Private vulnerability reporting** is on: SECURITY.md and the issue page's
+"Security problem" link both open its form, which answers nobody while it is off.
+
 ## 5. Reapplying everything (idempotent)
 
 Run as an admin with `gh` logged in. Every call sets the full state, so a second
@@ -103,7 +106,11 @@ for b in main dev; do
 JSON
 done
 
-# Read it back — this is what §3 claims.
+# The private channel SECURITY.md points at.
+gh api -X PUT repos/$R/private-vulnerability-reporting
+
+# Read it back — this is what §3 and §4 claim.
+gh api repos/$R/private-vulnerability-reporting
 for b in main dev; do
   gh api repos/$R/branches/$b/protection --jq \
     '{branch:"'$b'", checks:.required_status_checks.contexts, strict:.required_status_checks.strict,

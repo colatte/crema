@@ -3,3 +3,7 @@
 # missing, and when it's done; the RULES live in the repository's documents
 # (AGENTS.md, docs/DECISIONS.md), and an issue points at them.
 blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/colatte/crema/security/advisories/new
+    about: Report it in private, not in an issue.

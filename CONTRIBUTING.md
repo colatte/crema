@@ -41,6 +41,8 @@ state). Most of Crema's behavior depends on that last list, so the same bug can
 be real on one setup and impossible on another. A screenshot or a short screen
 recording helps whenever the problem is visual.
 
+A security problem goes in private instead: see [SECURITY.md](SECURITY.md).
+
 ## Suggesting a feature
 
 Crema is deliberately narrow in scope (see _What Crema is_ in the
