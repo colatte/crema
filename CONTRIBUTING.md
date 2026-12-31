@@ -88,9 +88,14 @@ Name the branch for what it does, lowercase and hyphenated:
 - `feature/short-description` for a new capability
 - `fix/short-description` for a bug fix
 - `docs/short-description` for documentation
+- `chore/short-description` for upkeep that changes neither: a dependency, CI,
+  the repository itself
 - `t<id>-short-description` for a task from [PLAN.md](PLAN.md), the id first
   (`t10.2-quantized-verify`): the id ties the branch to the task, the same
   reason the PLAN never renumbers one.
+- `release/X.Y.Z` for the appcast commit of a release, and nothing else. It is
+  the one branch cut from `main` and merged into it
+  ([docs/RELEASE-GUIDE.md](docs/RELEASE-GUIDE.md) §5.4).
 
 One branch per task or fix, cut from `dev` and gone at the merge. Merges are
 merge commits, never squashes: the commits on `dev` are written to tell the
