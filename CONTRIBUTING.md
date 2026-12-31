@@ -41,6 +41,8 @@ state). Most of Crema's behavior depends on that last list, so the same bug can
 be real on one setup and impossible on another. A screenshot or a short screen
 recording helps whenever the problem is visual.
 
+A security problem goes in private instead: see [SECURITY.md](SECURITY.md).
+
 ## Suggesting a feature
 
 Crema is deliberately narrow in scope (see _What Crema is_ in the
@@ -88,13 +90,23 @@ Name the branch for what it does, lowercase and hyphenated:
 - `feature/short-description` for a new capability
 - `fix/short-description` for a bug fix
 - `docs/short-description` for documentation
+- `chore/short-description` for upkeep that changes neither: a dependency, CI,
+  the repository itself
 - `t<id>-short-description` for a task from [PLAN.md](PLAN.md), the id first
   (`t10.2-quantized-verify`): the id ties the branch to the task, the same
   reason the PLAN never renumbers one.
+- `release/X.Y.Z` for the appcast commit of a release, and nothing else. It is
+  the one branch cut from `main` and merged into it
+  ([docs/RELEASE-GUIDE.md](docs/RELEASE-GUIDE.md) §5.4).
 
 One branch per task or fix, cut from `dev` and gone at the merge. Merges are
 merge commits, never squashes: the commits on `dev` are written to tell the
 change, and the squash and rebase buttons are switched off.
+
+A commit message starts with its kind, then says the change: `fix: keep the
+volume bar on the display it names`. The kinds are `feat:`, `fix:`, `docs:`,
+`refactor:`, `ci:` and `chore:`, with a scope when it helps
+(`chore(release): appcast 1.1.1`).
 
 ## Issues and the docs
 
@@ -149,9 +161,10 @@ it fails to, point it at a full Xcode rather than the Command Line Tools:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swiftlint
 ```
 
-Compiler warnings are not gated: no build setting turns them into errors and CI
-does not count them. A concurrency-isolation warning in app code is fixed when
-it is seen, in the change that sees it.
+Compiler warnings are errors, in the app and in the tests
+(`SWIFT_TREAT_WARNINGS_AS_ERRORS`), so a warning is fixed in the change that
+brings it. A newer Xcode can warn about code that was clean: the version that
+decides is the one [`ci.yml`](.github/workflows/ci.yml) pins.
 
 ## Third-party code
 

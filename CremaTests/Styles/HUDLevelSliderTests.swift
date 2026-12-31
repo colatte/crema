@@ -80,7 +80,7 @@ struct HUDLevelSliderTests {
         #expect(CapsuleTrack.fillLength(for: 0.5, trackLength: 100) == 50)
     }
 
-    @Test func curvedFillFloorsAtTheTrackThicknessButKeepsZeroEmpty() {
+    @Test @MainActor func curvedFillFloorsAtTheTrackThicknessButKeepsZeroEmpty() {
         // The curved fill (deliberate deviation from the native flat cut —
         // docs/DECISIONS.md: hud-capsule-track): a sub-thickness length would
         // draw a squashed oval across the track, so the floor is the 4 pt
@@ -165,7 +165,7 @@ struct HUDLevelSliderTests {
         #expect(!HUDLevelSlider.showsKnob(appearance: .filled, isHovered: true, isEditing: true))
     }
 
-    @Test func knobRevealFadesOnlyWithoutReduceMotion() {
+    @Test @MainActor func knobRevealFadesOnlyWithoutReduceMotion() {
         #expect(CapsuleTrack.knobReveal(reduceMotion: true) == nil)
         #expect(CapsuleTrack.knobReveal(reduceMotion: false) != nil)
     }
@@ -195,7 +195,7 @@ struct HUDLevelSliderTests {
         #expect(HUDLevelSlider.segmentFill(index: 15, value: 1) == 1)
     }
 
-    @Test func hitRowMatchesTheStockSliderHeight() {
+    @Test @MainActor func hitRowMatchesTheStockSliderHeight() {
         // 16 pt is the measured height of the stock Slider this capsule
         // replaces: the drag target must not regress and no surrounding
         // layout may move.

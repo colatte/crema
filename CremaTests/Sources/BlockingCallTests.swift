@@ -56,8 +56,8 @@ struct BlockingCallTests {
         )
     }
 
-    @Test func theValueComesBack() async throws {
-        #expect(try await blockingCall { 7 } == 7)
+    @Test func theValueComesBack() async {
+        #expect(await blockingCall { 7 } == 7)
     }
 
     @Test func theBodysErrorPropagatesUnchanged() async {

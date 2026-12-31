@@ -8,6 +8,7 @@ import Testing
 /// on a dark page, #d1 under a #d8 body on a pale one. Pinned as the composite
 /// the grey makes over each body, so a retune that drifts off either backdrop
 /// fails here rather than on someone's desktop.
+@MainActor
 struct GlassTrackTests {
 
     private func composite(over body: Double) throws -> Double {

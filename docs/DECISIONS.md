@@ -2954,11 +2954,11 @@ stay invisible to every visitor until a release.
 Decision: **`main` accepts a documentation-only merge outside a release, and the
 test is the diff, not the intent.** If the merge touches nothing but the
 repository's prose — `docs/` and its assets, the root documents `README.md`,
-`CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `SPEC.md`, `PLAN.md`, and the
-issue forms and pull-request template under `.github/` (`ISSUE_TEMPLATE/`,
-`pull_request_template.md` — prose GitHub serves from the default branch, so a
-form parked on `dev` leaves the issue page bare exactly the way the site went
-stale) — it carries
+`CONTRIBUTING.md`, `SECURITY.md`, `AGENTS.md`, `CLAUDE.md`, `SPEC.md`,
+`PLAN.md`, and the issue forms and pull-request template under `.github/`
+(`ISSUE_TEMPLATE/`, `pull_request_template.md` — prose GitHub serves from the
+default branch, so a form parked on `dev` leaves the issue page bare exactly the
+way the site went stale) — it carries
 no code into what the next release stamps, and the release ritual has nothing to do: no version bump, no
 build number, no release notes, no appcast, no signature. The published site
 stops being hostage to the release cadence.
