@@ -42,11 +42,11 @@ jobs:
         # Pinned like the linters below: latest-stable floats with the runner
         # image, so a toolchain bump lands as a red build on an unrelated PR with
         # nothing in the diff to explain it. Raise this deliberately, to the
-        # version the release machine builds with (27.2, build 27B52, which the
-        # xcode-27 image carries beside 27.0 and 27.1 per its runner-images readme).
+        # version the release machine builds with (27.3, build 27C47, which the
+        # xcode-27 image carries beside 27.0 to 27.2 per its runner-images readme).
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: "27.2"
+          xcode-version: "27.3"
 
       - name: Toolchain versions
         run: |
