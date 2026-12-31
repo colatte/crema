@@ -82,9 +82,10 @@ run changes nothing.
 ```bash
 R=colatte/crema
 
-# Merge buttons: merge commits only; delete the branch at the merge.
+# Merge buttons: merge commits only; delete the branch at the merge. No wiki:
+# the documentation lives in the tree, where a pull request reviews it.
 gh api -X PATCH repos/$R -f allow_merge_commit=true -f allow_squash_merge=false \
-  -f allow_rebase_merge=false -f delete_branch_on_merge=true
+  -f allow_rebase_merge=false -f delete_branch_on_merge=true -F has_wiki=false
 
 # Both branches, the same protection (the JSON is the whole state).
 for b in main dev; do
