@@ -1,12 +1,12 @@
 name: CI
 
-# Build and run the test suite on every push and pull request to the
-# release (main) and integration (dev) branches.
+# Pull requests only. Nothing reaches main or dev any other way, and a branch must
+# be up to date to merge (`strict`, docs/GITHUB.md §3), so the merge lands the
+# same tree this run checked. Turning `strict` off brings the push trigger back.
 on:
-  push:
-    branches: [main, dev]
   pull_request:
     branches: [main, dev]
+  workflow_dispatch:
 
 # The token reads the repository and nothing else, and every action is pinned
 # by full commit SHA (the tag it resolves to rides beside it): a moved tag

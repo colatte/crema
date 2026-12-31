@@ -37,7 +37,7 @@ noted. There are no rulesets.
 | --- | --- | --- | --- |
 | Changes only through a pull request | yes | yes | The commits are written to tell the change, and a review — even one's own, a day later — needs the diff in one place. |
 | Required status check `Build & test` | yes | yes | The one job in `ci.yml`: SwiftLint strict, SwiftFormat lint, the catalog self-test and checker, the full suite, a Release build and the rejection of ad-hoc plus hardened runtime. One job on purpose: splitting it into eight would multiply runners for a suite that takes four minutes whole. |
-| Branch up to date before merging (`strict`) | yes | yes | Cheap here, so it stays on: what CI validated is what lands. |
+| Branch up to date before merging (`strict`) | yes | yes | Cheap here, so it stays on: what CI validated is what lands. It is also why CI does not run again on the merge (§4): with this off, a merge could land a tree nobody checked. |
 | Conversation resolution | yes | yes | Costs nothing while there is no reviewer; the day there is one, an open comment cannot be merged past. |
 | **Applies to administrators** (`enforce_admins`) | **yes** | **yes** | The rule that makes the others true for the owner too. Without it an admin `git push` bypasses every other rule with a "Bypassed rule violations" notice instead of a rejection (docs/DECISIONS.md: the-branch-rules-bind-the-admin-too). |
 | Approving reviews required | 0 | 0 | A one-person project cannot require a second person. Raised the day there is one. |
@@ -56,8 +56,9 @@ sequence is docs/RELEASE-GUIDE.md §5.4.
 
 ## 4. The robot
 
-- **CI** — `.github/workflows/ci.yml`, on push and pull request to `main` and
-  `dev`; a newer commit on the same ref supersedes the run in flight.
+- **CI** — `.github/workflows/ci.yml`, on pull requests to `main` and `dev`, and
+  by hand (`workflow_dispatch`); a newer commit on the same ref supersedes the
+  run in flight. Not on push: the merge lands the tree the pull request checked.
 - **Dependabot** — `.github/dependabot.yml`: `github-actions` weekly (the
   `uses:` pins) and `swift` weekly (the Sparkle pin the project file carries),
   both targeting **`dev`** — a bot cannot land on `main` between releases, and
