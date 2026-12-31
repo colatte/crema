@@ -103,6 +103,11 @@ One branch per task or fix, cut from `dev` and gone at the merge. Merges are
 merge commits, never squashes: the commits on `dev` are written to tell the
 change, and the squash and rebase buttons are switched off.
 
+A commit message starts with its kind, then says the change: `fix: keep the
+volume bar on the display it names`. The kinds are `feat:`, `fix:`, `docs:`,
+`refactor:`, `ci:` and `chore:`, with a scope when it helps
+(`chore(release): appcast 1.1.1`).
+
 ## Issues and the docs
 
 An issue is **work**: what's wrong or missing, and when it's done. The rules
